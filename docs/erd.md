@@ -1,8 +1,8 @@
-# Database Schema — Web Publishing Platform
+# Database Schema (ERD) — Platform Penerbitan Sastra & Puisi
 
-**Versi:** 1.1
-**Tanggal:** 8 September 2026
-**Status:** Final draft (siap di-generate ke PDF)
+**Versi:** 1.0
+**Tanggal:** 19 Oktober 2026
+**Status:** Draft untuk review
 
 ---
 
@@ -29,27 +29,27 @@
 | Field | Tipe | Constraint |
 |---|---|---|
 | id | uuid | PK |
-| userId | uuid | FK → `User.id` (author) |
-| type | enum(`BOOK`, `ESSAY`) | |
+| userId | uuid | FK -> `User.id` (author) |
+| type | enum(`SASTRA`, `PUISI`) | |
 | title | string | |
 | description | text | |
 | status | enum(`DRAFT`, `AWAITING_REVIEW`, `IN_REVIEW`, `ACTION_REQUIRED`, `RESUBMITTED`, `APPROVED`, `REJECTED`) | default `DRAFT` |
-| currentReviewerId | uuid, nullable | FK → `User.id` (admin yang pegang saat `IN_REVIEW`) |
+| currentReviewerId | uuid, nullable | FK -> `User.id` (admin yang pegang saat `IN_REVIEW`) |
 | submittedAt | timestamp, nullable | diisi saat pertama kali submit |
 | createdAt | timestamp | |
 | updatedAt | timestamp | |
 
-> `Submission` sekarang generik — detail spesifik tipe (buku/esai) dipisah ke `BookDetail` / `EssayDetail` supaya query & analitik per tipe lebih rapi.
+> Detail spesifik tipe (Sastra/Puisi) dipisah ke `SastraDetail` / `PuisiDetail` supaya query & analitik per tipe lebih rapi.
 
 ---
 
-### 1.3 `BookDetail`
+### 1.3 `SastraDetail`
 
 | Field | Tipe | Constraint |
 |---|---|---|
 | id | uuid | PK |
-| submissionId | uuid | FK → `Submission.id`, unique (1-1) |
-| genre | string | |
+| submissionId | uuid | FK -> `Submission.id`, unique (1-1) |
+| genre | string | (contoh: Novel, Cerpen, Roman, Antologi) |
 | pageCount | int | |
 | language | string, nullable | |
 | isbn | string, nullable | biasanya diisi belakangan, setelah approved |
@@ -58,14 +58,15 @@
 
 ---
 
-### 1.4 `EssayDetail`
+### 1.4 `PuisiDetail`
 
 | Field | Tipe | Constraint |
 |---|---|---|
 | id | uuid | PK |
-| submissionId | uuid | FK → `Submission.id`, unique (1-1) |
-| topic | string | |
-| wordCount | int, nullable | |
+| submissionId | uuid | FK -> `Submission.id`, unique (1-1) |
+| theme | string | (contoh: Cinta, Alam, Religi, Protes Sosial) |
+| stanzaCount | int, nullable | jumlah bait |
+| wordCount | int, nullable | jumlah kata |
 | createdAt | timestamp | |
 | updatedAt | timestamp | |
 
@@ -76,11 +77,11 @@
 | Field | Tipe | Constraint |
 |---|---|---|
 | id | uuid | PK |
-| submissionId | uuid | FK → `Submission.id` |
-| fileUrl | string | path di object storage |
+| submissionId | uuid | FK -> `Submission.id` |
+| fileUrl | string | path di object storage (S3/MinIO) |
 | fileName | string | |
 | version | int | naik tiap resubmit |
-| uploadedById | uuid | FK → `User.id` |
+| uploadedById | uuid | FK -> `User.id` |
 | uploadedAt | timestamp | |
 
 ---
@@ -90,10 +91,10 @@
 | Field | Tipe | Constraint |
 |---|---|---|
 | id | uuid | PK |
-| submissionId | uuid | FK → `Submission.id` |
+| submissionId | uuid | FK -> `Submission.id` |
 | fromStatus | enum, nullable | null kalau entry pertama |
 | toStatus | enum | |
-| actorId | uuid | FK → `User.id` |
+| actorId | uuid | FK -> `User.id` |
 | note | text, nullable | wajib diisi kalau `toStatus` = `ACTION_REQUIRED`/`REJECTED` |
 | createdAt | timestamp | |
 
@@ -104,14 +105,15 @@
 | Field | Tipe | Constraint |
 |---|---|---|
 | id | uuid | PK |
-| submissionId | uuid | FK → `Submission.id`, unique (1-1), hanya submission `APPROVED` |
+| submissionId | uuid | FK -> `Submission.id`, unique (1-1), hanya submission `APPROVED` |
 | slug | string | unique, untuk URL publik |
 | coverImageUrl | string, nullable | |
-| isPublished | boolean | default false |
-| publishedAt | timestamp, nullable | |
-| publishedById | uuid, nullable | FK → `User.id` |
+| isPublished | boolean | default `true` (otomatis terbit saat di-approve) |
+| publishedAt | timestamp | diisi otomatis saat status berubah ke `APPROVED` |
 | createdAt | timestamp | |
 | updatedAt | timestamp | |
+
+> **Catatan Perubahan:** Sesuai PRD terbaru, tidak ada proses "publish manual" terpisah. Begitu Admin menekan `APPROVE`, backend otomatis membuat record `CatalogEntry` dan menyetel `isPublished = true`.
 
 ---
 
@@ -137,9 +139,9 @@
 | Field | Tipe | Constraint |
 |---|---|---|
 | id | uuid | PK |
-| type | enum(`BOOK`, `ESSAY`, `GENERAL`) | |
+| type | enum(`SASTRA`, `PUISI`, `GENERAL`) | |
 | content | text (markdown) | |
-| updatedById | uuid | FK → `User.id` |
+| updatedById | uuid | FK -> `User.id` |
 | updatedAt | timestamp | |
 
 ---
@@ -149,11 +151,11 @@
 | Field | Tipe | Constraint |
 |---|---|---|
 | id | uuid | PK |
-| userId | uuid | FK → `User.id` (penerima) |
+| userId | uuid | FK -> `User.id` (penerima) |
 | type | enum(`STATUS_CHANGE`, `NEW_SUBMISSION`, `RESUBMISSION`) | |
 | title | string | |
 | message | text | |
-| relatedSubmissionId | uuid, nullable | FK → `Submission.id` |
+| relatedSubmissionId | uuid, nullable | FK -> `Submission.id` |
 | isRead | boolean | default false |
 | createdAt | timestamp | |
 
@@ -163,18 +165,17 @@
 
 | Relasi | Kardinalitas | Keterangan |
 |---|---|---|
-| `User` → `Submission` | 1 : N | sebagai author (`Submission.userId`) |
-| `User` → `Submission` | 1 : N | sebagai reviewer (`Submission.currentReviewerId`, nullable) |
-| `Submission` → `BookDetail` | 1 : 0..1 | hanya jika `type = BOOK` |
-| `Submission` → `EssayDetail` | 1 : 0..1 | hanya jika `type = ESSAY` |
-| `Submission` → `SubmissionFile` | 1 : N | |
-| `Submission` → `SubmissionStatusHistory` | 1 : N | |
-| `Submission` → `CatalogEntry` | 1 : 0..1 | hanya submission `APPROVED` |
-| `User` → `SubmissionFile` | 1 : N | sebagai uploader |
-| `User` → `SubmissionStatusHistory` | 1 : N | sebagai actor |
-| `User` → `CatalogEntry` | 1 : N | sebagai publisher |
-| `User` → `UploadGuide` | 1 : N | sebagai updater |
-| `User` → `Notification` | 1 : N | sebagai penerima |
+| `User` -> `Submission` | 1 : N | sebagai author (`Submission.userId`) |
+| `User` -> `Submission` | 1 : N | sebagai reviewer (`Submission.currentReviewerId`, nullable) |
+| `Submission` -> `SastraDetail` | 1 : 0..1 | hanya jika `type = SASTRA` |
+| `Submission` -> `PuisiDetail` | 1 : 0..1 | hanya jika `type = PUISI` |
+| `Submission` -> `SubmissionFile` | 1 : N | |
+| `Submission` -> `SubmissionStatusHistory` | 1 : N | |
+| `Submission` -> `CatalogEntry` | 1 : 0..1 | hanya submission `APPROVED` |
+| `User` -> `SubmissionFile` | 1 : N | sebagai uploader |
+| `User` -> `SubmissionStatusHistory` | 1 : N | sebagai actor |
+| `User` -> `UploadGuide` | 1 : N | sebagai updater |
+| `User` -> `Notification` | 1 : N | sebagai penerima |
 
 ---
 
@@ -186,15 +187,14 @@ erDiagram
     USER ||--o{ SUBMISSION : "reviews (currentReviewerId)"
     USER ||--o{ SUBMISSION_FILE : "uploads"
     USER ||--o{ SUBMISSION_STATUS_HISTORY : "acts"
-    USER ||--o{ CATALOG_ENTRY : "publishes"
     USER ||--o{ UPLOAD_GUIDE : "updates"
     USER ||--o{ NOTIFICATION : "receives"
 
-    SUBMISSION ||--o| BOOK_DETAIL : "has (if BOOK)"
-    SUBMISSION ||--o| ESSAY_DETAIL : "has (if ESSAY)"
+    SUBMISSION ||--o| SASTRA_DETAIL : "has (if SASTRA)"
+    SUBMISSION ||--o| PUISI_DETAIL : "has (if PUISI)"
     SUBMISSION ||--o{ SUBMISSION_FILE : "has versions"
     SUBMISSION ||--o{ SUBMISSION_STATUS_HISTORY : "has history"
-    SUBMISSION ||--o| CATALOG_ENTRY : "becomes"
+    SUBMISSION ||--o| CATALOG_ENTRY : "becomes (auto-publish)"
     SUBMISSION ||--o{ NOTIFICATION : "triggers"
 
     USER {
@@ -212,17 +212,18 @@ erDiagram
         string title
         enum status
     }
-    BOOK_DETAIL {
+    SASTRA_DETAIL {
         uuid id PK
         uuid submissionId FK
         string genre
         int pageCount
         string isbn
     }
-    ESSAY_DETAIL {
+    PUISI_DETAIL {
         uuid id PK
         uuid submissionId FK
-        string topic
+        string theme
+        int stanzaCount
         int wordCount
     }
     SUBMISSION_FILE {
@@ -258,7 +259,6 @@ erDiagram
 
 ## 4. Catatan Desain
 
-- **Kenapa `BookDetail`/`EssayDetail` dipisah:** menghindari kolom nullable campur aduk di `Submission`, dan lebih enak untuk query analitik per tipe konten (misal: rata-rata `pageCount` buku yang approved, distribusi `topic` esai) tanpa filter `WHERE type = ...` di tabel gabungan.
-- **`currentReviewerId` tetap dipertahankan** di `Submission` (bukan diturunkan dari `SubmissionStatusHistory`) supaya query "naskah yang sedang di-review si Admin X" tidak perlu subquery ke tabel history — penting untuk performa dashboard admin.
-- **`PublisherProfile` singleton** — cukup satu row, di-enforce di level aplikasi (atau constraint DB kalau mau lebih ketat, misal fixed id).
-- **`CatalogEntry` terpisah dari `Submission`** — mempertahankan pemisahan antara "status editorial" (`Submission.status`) dan "status tayang publik" (`CatalogEntry.isPublished`), sesuai keputusan di PRD bahwa approved ≠ otomatis publish.
+- **Kenapa `SastraDetail`/`PuisiDetail` dipisah:** Menghindari kolom nullable campur aduk di `Submission`. Puisi butuh field `stanzaCount` (jumlah bait), sementara Sastra butuh `pageCount` (jumlah halaman) dan `isbn`. Pemisahan ini bikin skema database lebih bersih dan gampang kalau nanti mau nambah tipe baru.
+- **`currentReviewerId` tetap dipertahankan:** Supaya query "naskah mana yang lagi di-review Admin X" nggak perlu nge-scan tabel history. Performa dashboard admin lebih kencang.
+- **Auto-Publish di `CatalogEntry`:** Sesuai kesepakatan, nggak ada intervensi manual buat publish. Begitu status jadi `APPROVED`, *service* backend langsung nge-generate `slug` dari judul, nyimpen *cover image* (kalau ada), dan nge-set `isPublished = true`.

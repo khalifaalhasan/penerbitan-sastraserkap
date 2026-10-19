@@ -1,43 +1,27 @@
-# API Contract v1.0 — Web Publishing Platform
+# API Contract v1.0 — Platform Penerbitan Sastra & Puisi
 
 ## 1. Overview
 
 API ini menggunakan pendekatan **Resource-Based API**.
 
 Endpoint disusun berdasarkan resource yang dikelola, sedangkan hak akses ditentukan melalui:
-
 1. **Authentication**
 2. **Role-Based Access Control (RBAC)**
 3. **Ownership Authorization**
 
-API tidak menggunakan prefix berdasarkan actor seperti:
-
-```text
-/public/*
-/user/*
-/admin/*
-```
-
-Karena actor yang berbeda dapat berinteraksi dengan resource yang sama, tetapi memiliki permission dan scope akses yang berbeda.
+API tidak menggunakan prefix berdasarkan actor seperti `/public/*`, `/user/*`, atau `/admin/*` karena actor yang berbeda dapat berinteraksi dengan resource yang sama, tetapi memiliki permission dan scope akses yang berbeda.
 
 ---
 
 ## 2. Base Configuration
 
 ### Base URL
-
 ```text
 https://api.namapenerbit.com/api/v1
 ```
 
 ### Authentication
-
-Authentication menggunakan **Better Auth** dengan mekanisme:
-
-- Session Token / Cookie
-- Bearer Token
-
-Endpoint yang membutuhkan authentication akan menggunakan current authenticated user dari session atau token.
+Authentication menggunakan **Better Auth** dengan mekanisme Session Token / Cookie atau Bearer Token. Endpoint yang membutuhkan authentication akan menggunakan current authenticated user dari session atau token.
 
 ---
 
@@ -58,95 +42,37 @@ Sistem memiliki role berikut:
 # 4. Authorization Model
 
 ## 4.1 Public Access
-
-Endpoint public dapat diakses tanpa authentication.
-
-Contoh:
-
+Endpoint public dapat diakses tanpa authentication. Contoh:
 ```http
 GET /catalog
 GET /catalog/:slug
 GET /publisher-profile
 GET /upload-guides
 ```
-
 Authorization layer harus melakukan bypass authentication guard untuk endpoint tersebut.
 
----
-
 ## 4.2 RBAC
-
-RBAC menentukan role mana yang dapat melakukan action tertentu.
-
-Contoh:
-
-```text
-POST /catalog
-```
-
-Hanya dapat diakses oleh:
-
-```text
-ADMIN
-```
-
-Sedangkan:
-
-```text
-POST /submissions
-```
-
-Hanya dapat diakses oleh:
-
-```text
-USER
-```
-
----
+RBAC menentukan role mana yang dapat melakukan action tertentu. Contoh: `POST /submissions` hanya dapat diakses oleh `USER`.
 
 ## 4.3 Ownership Authorization
-
 Untuk resource yang dimiliki oleh user, sistem harus melakukan validasi ownership.
-
-Contoh:
-
 ```text
-USER dapat mengakses Submission
-jika:
-
-submission.userId === currentUser.id
+USER dapat mengakses Submission jika: submission.userId === currentUser.id
 ```
-
-Dengan demikian, USER tidak dapat mengakses submission milik user lain hanya dengan mengganti parameter `:id`.
-
-ADMIN memiliki akses terhadap seluruh submission sesuai permission yang dimiliki.
+Dengan demikian, USER tidak dapat mengakses submission milik user lain hanya dengan mengganti parameter `:id`. ADMIN memiliki akses terhadap seluruh submission sesuai permission yang dimiliki.
 
 ---
 
 # 5. Authentication API
 
 ## 5.1 Request Magic Link
-
-**Endpoint**
-
-```http
-POST /auth/magic-link
-```
-
+**Endpoint:** `POST /auth/magic-link`
 **Access:** `PUBLIC`
 
 ### Deskripsi
-
-Meminta magic link untuk login tanpa password.
-
-Jika email belum terdaftar, sistem dapat secara otomatis membuat akun baru dengan role default:
-
-```text
-USER
-```
+Meminta magic link untuk login tanpa password. Jika email belum terdaftar, sistem dapat secara otomatis membuat akun baru dengan role default `USER`.
 
 ### Request Body
-
 ```json
 {
   "email": "penulis@example.com"
@@ -154,31 +80,17 @@ USER
 ```
 
 ### Response — `200 OK`
-
 ```json
 {
   "message": "Magic link sent to email"
 }
 ```
 
----
-
 ## 5.2 Get Current User
-
-**Endpoint**
-
-```http
-GET /auth/me
-```
-
+**Endpoint:** `GET /auth/me`
 **Access:** Authenticated User (`USER`, `ADMIN`)
 
-### Deskripsi
-
-Mengambil informasi user berdasarkan session atau token yang sedang aktif.
-
 ### Response — `200 OK`
-
 ```json
 {
   "id": "uuid",
@@ -194,23 +106,13 @@ Mengambil informasi user berdasarkan session atau token yang sedang aktif.
 # 6. Publisher Profile API
 
 ## 6.1 Get Publisher Profile
-
-**Endpoint**
-
-```http
-GET /publisher-profile
-```
-
+**Endpoint:** `GET /publisher-profile`
 **Access:** `PUBLIC`
 
 ### Deskripsi
-
-Mengambil informasi profil penerbit.
-
-Publisher profile bersifat **singleton**, sehingga sistem hanya memiliki satu profil penerbit utama.
+Mengambil informasi profil penerbit (bersifat singleton).
 
 ### Response — `200 OK`
-
 ```json
 {
   "name": "Nama Penerbit",
@@ -226,86 +128,55 @@ Publisher profile bersifat **singleton**, sehingga sistem hanya memiliki satu pr
 # 7. Upload Guides API
 
 ## 7.1 Get Upload Guides
-
-**Endpoint**
-
-```http
-GET /upload-guides
-```
-
+**Endpoint:** `GET /upload-guides`
 **Access:** `PUBLIC`
 
 ### Query Parameters
-
-| Parameter | Type                       | Required | Description          |
+| Parameter | Type | Required | Description |
 | --------- | -------------------------- | -------- | -------------------- |
-| `type`    | `BOOK \| ESSAY \| GENERAL` | No       | Filter jenis panduan |
+| `type`    | `SASTRA \| PUISI \| GENERAL` | No       | Filter jenis panduan |
 
 ### Contoh Request
-
 ```http
-GET /upload-guides?type=BOOK
+GET /upload-guides?type=SASTRA
 ```
-
-### Deskripsi
-
-Mengambil daftar panduan upload yang dikelola melalui CMS-lite.
 
 ---
 
 # 8. Catalog API
 
-Resource catalog digunakan untuk menampilkan karya yang telah diterbitkan.
-
-Public hanya dapat melihat katalog yang memiliki:
-
-```text
-isPublished = true
-```
-
-ADMIN memiliki permission untuk membuat dan mengelola catalog entry.
-
----
+Resource catalog digunakan untuk menampilkan karya yang telah diterbitkan. Public hanya dapat melihat katalog yang memiliki `isPublished = true`.
 
 ## 8.1 Get Published Catalog
-
-**Endpoint**
-
-```http
-GET /catalog
-```
-
+**Endpoint:** `GET /catalog`
 **Access:** `PUBLIC`
 
 ### Query Parameters
-
-| Parameter | Type            | Required | Description             |
-| --------- | --------------- | -------- | ----------------------- |
-| `type`    | `BOOK \| ESSAY` | No       | Filter tipe karya       |
-| `page`    | `number`        | No       | Nomor halaman           |
-| `limit`   | `number`        | No       | Jumlah data per halaman |
+| Parameter | Type | Required | Description |
+| --------- | ----------------- | -------- | ----------------------- |
+| `type`    | `SASTRA \| PUISI` | No       | Filter tipe karya       |
+| `page`    | `number`          | No       | Nomor halaman           |
+| `limit`   | `number`          | No       | Jumlah data per halaman |
 
 ### Contoh Request
-
 ```http
-GET /catalog?type=BOOK&page=1&limit=10
+GET /catalog?type=PUISI&page=1&limit=10
 ```
 
 ### Response — `200 OK`
-
 ```json
 {
   "data": [
     {
       "id": "uuid",
-      "slug": "judul-buku-keren",
-      "title": "Judul Buku Keren",
-      "type": "BOOK",
+      "slug": "kumpulan-puisi-senja",
+      "title": "Kumpulan Puisi Senja",
+      "type": "PUISI",
       "coverImageUrl": "https://storage.example.com/cover.jpg",
       "authorName": "Nama Penulis",
       "detail": {
-        "genre": "Fiksi",
-        "pageCount": 200
+        "theme": "Romansa",
+        "stanzaCount": 40
       }
     }
   ],
@@ -317,105 +188,41 @@ GET /catalog?type=BOOK&page=1&limit=10
 }
 ```
 
----
-
 ## 8.2 Get Catalog Detail
-
-**Endpoint**
-
-```http
-GET /catalog/:slug
-```
-
+**Endpoint:** `GET /catalog/:slug`
 **Access:** `PUBLIC`
 
-### Deskripsi
-
-Mengambil detail karya berdasarkan slug.
-
-Endpoint hanya menampilkan catalog entry dengan:
-
-```text
-isPublished = true
-```
-
 ### Response — `200 OK`
-
 ```json
 {
   "id": "uuid",
-  "slug": "judul-buku-keren",
-  "title": "Judul Buku Keren",
+  "slug": "kumpulan-puisi-senja",
+  "title": "Kumpulan Puisi Senja",
   "description": "Deskripsi lengkap karya...",
-  "type": "BOOK",
+  "type": "PUISI",
   "coverImageUrl": "https://storage.example.com/cover.jpg",
   "authorName": "Nama Penulis",
   "detail": {
-    "genre": "Fiksi",
-    "pageCount": 200,
-    "language": "ID"
+    "theme": "Romansa",
+    "stanzaCount": 40,
+    "wordCount": 800
   }
 }
 ```
 
----
-
-## 8.3 Create Catalog Entry
-
-**Endpoint**
-
-```http
-POST /catalog
-```
-
+## 8.3 Update Catalog Entry
+**Endpoint:** `PATCH /catalog/:id`
 **Access:** `ADMIN`
 
 ### Deskripsi
-
-Membuat `CatalogEntry` dari submission yang telah disetujui.
-
-Submission harus memiliki status:
-
-```text
-APPROVED
-```
+Digunakan untuk memperbarui metadata katalog (misal mengganti cover atau slug) setelah karya otomatis terbit. 
+*(Catatan: Katalog dibuat secara otomatis oleh sistem saat submission di-`APPROVED`, sehingga tidak ada endpoint `POST /catalog` manual).*
 
 ### Request Body
-
 ```json
 {
-  "submissionId": "uuid-submission",
-  "slug": "judul-naskah-terbaik",
-  "coverImageUrl": "https://storage.example.com/cover.jpg",
-  "isPublished": true
-}
-```
-
-### Business Rules
-
-- Submission harus memiliki status `APPROVED`.
-- Satu submission tidak boleh memiliki lebih dari satu `CatalogEntry`.
-- `slug` harus unik.
-
----
-
-## 8.4 Update Catalog Entry
-
-**Endpoint**
-
-```http
-PATCH /catalog/:id
-```
-
-**Access:** `ADMIN`
-
-### Request Body
-
-```json
-{
-  "slug": "judul-naskah-terbaik",
-  "coverImageUrl": "https://storage.example.com/cover-baru.jpg",
-  "isPublished": true
+  "slug": "kumpulan-puisi-senja-baru",
+  "coverImageUrl": "https://storage.example.com/cover-baru.jpg"
 }
 ```
 
@@ -423,217 +230,101 @@ PATCH /catalog/:id
 
 # 9. Submission API
 
-Resource `Submission` digunakan oleh USER dan ADMIN.
-
-Perbedaan akses ditentukan oleh RBAC dan ownership policy.
-
----
+Resource `Submission` digunakan oleh USER dan ADMIN. Perbedaan akses ditentukan oleh RBAC dan ownership policy.
 
 ## 9.1 Get Submissions
-
-**Endpoint**
-
-```http
-GET /submissions
-```
-
+**Endpoint:** `GET /submissions`
 **Access:** `USER`, `ADMIN`
 
 ### Authorization Behavior
-
-#### USER
-
-USER hanya mendapatkan submission miliknya sendiri.
-
-```text
-WHERE submission.userId = currentUser.id
-```
-
-#### ADMIN
-
-ADMIN dapat melihat seluruh submission.
+- **USER**: Hanya mendapatkan submission miliknya sendiri (`WHERE submission.userId = currentUser.id`).
+- **ADMIN**: Dapat melihat seluruh submission.
 
 ### Query Parameters
-
 | Parameter | Type              | Required | Description   |
 | --------- | ----------------- | -------- | ------------- |
 | `status`  | Submission Status | No       | Filter status |
-| `type`    | `BOOK \| ESSAY`   | No       | Filter tipe   |
+| `type`    | `SASTRA \| PUISI` | No       | Filter tipe   |
 | `page`    | `number`          | No       | Nomor halaman |
 | `limit`   | `number`          | No       | Jumlah data   |
 
-### Contoh Request
-
-```http
-GET /submissions?status=AWAITING_REVIEW&type=BOOK&page=1&limit=10
-```
-
----
-
 ## 9.2 Get Submission Detail
-
-**Endpoint**
-
-```http
-GET /submissions/:id
-```
-
+**Endpoint:** `GET /submissions/:id`
 **Access:** `USER`, `ADMIN`
 
 ### Authorization Rules
-
-#### USER
-
-Hanya dapat mengakses submission jika:
-
-```text
-submission.userId === currentUser.id
-```
-
-#### ADMIN
-
-Dapat mengakses seluruh submission.
-
----
+- **USER**: Hanya dapat mengakses submission jika `submission.userId === currentUser.id`.
+- **ADMIN**: Dapat mengakses seluruh submission.
 
 ## 9.3 Create Submission
-
-**Endpoint**
-
-```http
-POST /submissions
-```
-
+**Endpoint:** `POST /submissions`
 **Access:** `USER`
 
 ### Deskripsi
+Membuat submission atau naskah baru. Status submission ditentukan berdasarkan nilai `isDraft`: `true` = `DRAFT`, `false` = `AWAITING_REVIEW`.
 
-Membuat submission atau naskah baru.
-
-Status submission ditentukan berdasarkan nilai `isDraft`.
-
-| `isDraft` | Initial Status    |
-| --------- | ----------------- |
-| `true`    | `DRAFT`           |
-| `false`   | `AWAITING_REVIEW` |
-
----
-
-### Request Body — Book
-
+### Request Body — Sastra (Novel/Cerpen)
 ```json
 {
   "title": "Judul Naskah",
   "description": "Sinopsis singkat",
-  "type": "BOOK",
+  "type": "SASTRA",
   "isDraft": false,
   "fileUrl": "https://storage.example.com/naskah.pdf",
   "fileName": "naskah-final.pdf",
-  "sellingPoint": "Kenapa buku ini layak terbit",
-  "coverLetter": "Surat pengantar ke editor",
   "authorBio": {
     "penName": "Nama Pena",
     "bio": "Penulis dan editor lepas",
-    "phone": "08123456789",
-    "socialLinks": "https://instagram.com/penulis"
+    "phone": "08123456789"
   },
-  "bookDetail": {
-    "genre": "Sastra",
+  "sastraDetail": {
+    "genre": "Novel",
     "pageCount": 150,
     "language": "ID"
   }
 }
 ```
 
----
-
-### Request Body — Essay
-
+### Request Body — Puisi
 ```json
 {
-  "title": "Judul Esai",
-  "description": "Deskripsi singkat esai",
-  "type": "ESSAY",
+  "title": "Judul Kumpulan Puisi",
+  "description": "Deskripsi singkat puisi",
+  "type": "PUISI",
   "isDraft": false,
-  "fileUrl": "https://storage.example.com/essay.pdf",
-  "fileName": "essay-final.pdf",
+  "fileUrl": "https://storage.example.com/puisi.pdf",
+  "fileName": "puisi-final.pdf",
   "authorBio": {
-    "bio": "Dosen dan peneliti teknologi pendidikan",
+    "penName": "Nama Pena",
+    "bio": "Penulis puisi kelahiran 1990",
     "phone": "08123456789"
   },
-  "essayDetail": {
-    "topic": "Teknologi dan Pendidikan",
-    "wordCount": 2500
+  "puisiDetail": {
+    "theme": "Romansa",
+    "stanzaCount": 40,
+    "wordCount": 800
   }
 }
 ```
 
----
-
 ## 9.4 Update Draft Submission
-
-**Endpoint**
-
-```http
-PATCH /submissions/:id
-```
-
+**Endpoint:** `PATCH /submissions/:id`
 **Access:** `USER`
 
-### Authorization
-
-USER harus menjadi pemilik submission.
-
-```text
-submission.userId === currentUser.id
-```
-
-### Business Rules
-
-Submission hanya dapat diedit apabila status:
-
-```text
-DRAFT
-```
-
-Submission yang telah masuk ke workflow editorial tidak dapat diedit langsung oleh USER.
-
----
+### Authorization & Business Rules
+- USER harus menjadi pemilik submission.
+- Submission hanya dapat diedit apabila status `DRAFT`.
 
 ## 9.5 Resubmit Submission
-
-**Endpoint**
-
-```http
-POST /submissions/:id/resubmit
-```
-
+**Endpoint:** `POST /submissions/:id/resubmit`
 **Access:** `USER`
 
-### Authorization
-
-USER harus menjadi pemilik submission.
-
-### Business Rules
-
-Endpoint hanya dapat digunakan apabila status submission:
-
-```text
-ACTION_REQUIRED
-```
-
-Setelah berhasil melakukan resubmit:
-
-```text
-ACTION_REQUIRED
-        ↓
-   RESUBMITTED
-```
-
-Sistem akan membuat notifikasi untuk editor.
+### Authorization & Business Rules
+- USER harus menjadi pemilik submission.
+- Endpoint hanya dapat digunakan apabila status `ACTION_REQUIRED`.
+- Setelah berhasil, status berubah menjadi `RESUBMITTED` dan sistem membuat notifikasi untuk editor.
 
 ### Request Body
-
 ```json
 {
   "fileUrl": "https://storage.example.com/naskah-revisi-v2.pdf",
@@ -642,51 +333,27 @@ Sistem akan membuat notifikasi untuk editor.
 }
 ```
 
----
-
 ## 9.6 Update Submission Status
-
-**Endpoint**
-
-```http
-PATCH /submissions/:id/status
-```
-
+**Endpoint:** `PATCH /submissions/:id/status`
 **Access:** `ADMIN`
 
 ### Deskripsi
-
-Endpoint digunakan oleh editor untuk mengubah status submission dalam workflow editorial.
-
-Setiap perubahan status harus:
-
-1. Memperbarui status submission.
-2. Mencatat perubahan pada `SubmissionStatusHistory`.
-3. Menyimpan catatan editorial apabila tersedia.
-4. Membuat notifikasi untuk penulis.
+Digunakan oleh editor untuk mengubah status submission dalam workflow editorial.
 
 ### Request Body
-
 ```json
 {
-  "status": "ACTION_REQUIRED",
-  "note": "Tolong perbaiki bab 3 karena alur cerita belum konsisten."
+  "status": "APPROVED",
+  "note": "Naskah sangat bagus, layak terbit."
 }
 ```
 
 ### Business Rules
-
-Field `note` wajib diisi apabila status:
-
-```text
-ACTION_REQUIRED
-```
-
-atau:
-
-```text
-REJECTED
-```
+1. Memperbarui status submission.
+2. Mencatat perubahan pada `SubmissionStatusHistory`.
+3. Membuat notifikasi untuk penulis.
+4. **Auto-Publish**: Apabila status diubah menjadi `APPROVED`, backend **wajib** membuat record baru di tabel `CatalogEntry` (`isPublished = true`, generate `slug` dari judul) sehingga karya langsung tayang di public catalog.
+5. Field `note` wajib diisi apabila status berubah menjadi `ACTION_REQUIRED` atau `REJECTED`.
 
 ---
 
@@ -712,15 +379,12 @@ IN_REVIEW
   │                              ▼
   │                         IN_REVIEW
   │
-  ├──────────────────────► APPROVED
+  ├──────────────────────► APPROVED (Auto-Publish to Catalog)
   │
   └──────────────────────► REJECTED
 ```
 
----
-
 ## Status Definitions
-
 | Status            | Description                              |
 | ----------------- | ---------------------------------------- |
 | `DRAFT`           | Naskah masih disimpan sebagai draft      |
@@ -728,7 +392,7 @@ IN_REVIEW
 | `IN_REVIEW`       | Naskah sedang direview                   |
 | `ACTION_REQUIRED` | Penulis harus melakukan revisi           |
 | `RESUBMITTED`     | Penulis telah mengirim revisi            |
-| `APPROVED`        | Naskah telah disetujui                   |
+| `APPROVED`        | Naskah disetujui & otomatis terbit       |
 | `REJECTED`        | Naskah ditolak                           |
 
 ---
@@ -736,36 +400,16 @@ IN_REVIEW
 # 11. File Upload API
 
 ## 11.1 Upload File
-
-**Endpoint**
-
-```http
-POST /files/upload
-```
-
+**Endpoint:** `POST /files/upload`
 **Access:** `USER`, `ADMIN`
 
 ### Content-Type
-
-```text
-multipart/form-data
-```
+`multipart/form-data`
 
 ### Deskripsi
-
-Endpoint digunakan untuk mengunggah file ke Object Storage.
-
-Jenis file yang dapat diterima:
-
-- PDF
-- Microsoft Word
-- Gambar
-- File pendukung lainnya
-
-File yang berhasil diupload akan menghasilkan URL yang dapat digunakan pada endpoint lainnya.
+Endpoint digunakan untuk mengunggah file ke Object Storage (Dockerized S3-compatible). Menerima file PDF, Microsoft Word, Gambar, dll.
 
 ### Response — `200 OK`
-
 ```json
 {
   "url": "https://storage.example.com/bucket/path/filename.pdf",
@@ -778,48 +422,14 @@ File yang berhasil diupload akan menghasilkan URL yang dapat digunakan pada endp
 # 12. Notifications API
 
 ## 12.1 Get My Notifications
-
-**Endpoint**
-
-```http
-GET /notifications
-```
-
+**Endpoint:** `GET /notifications`
 **Access:** `USER`, `ADMIN`
-
-### Deskripsi
-
-Mengambil seluruh notifikasi milik authenticated user.
-
-Backend harus melakukan filtering berdasarkan:
-
-```text
-notification.userId === currentUser.id
-```
-
----
+Backend harus melakukan filtering berdasarkan `notification.userId === currentUser.id`.
 
 ## 12.2 Mark Notification as Read
-
-**Endpoint**
-
-```http
-PATCH /notifications/:id/read
-```
-
+**Endpoint:** `PATCH /notifications/:id/read`
 **Access:** `USER`, `ADMIN`
-
-### Authorization
-
 User hanya dapat mengubah notifikasi miliknya sendiri.
-
-### Request Body
-
-```json
-{
-  "isRead": true
-}
-```
 
 ---
 
@@ -833,14 +443,13 @@ User hanya dapat mengubah notifikasi miliknya sendiri.
 | `GET`   | `/upload-guides`            | PUBLIC      | Get upload guides                     |
 | `GET`   | `/catalog`                  | PUBLIC      | Get published catalog                 |
 | `GET`   | `/catalog/:slug`            | PUBLIC      | Get catalog detail                    |
-| `POST`  | `/catalog`                  | ADMIN       | Create catalog entry                  |
-| `PATCH` | `/catalog/:id`              | ADMIN       | Update catalog entry                  |
+| `PATCH` | `/catalog/:id`              | ADMIN       | Update catalog metadata (cover/slug)  |
 | `GET`   | `/submissions`              | USER, ADMIN | Get submissions based on access scope |
 | `GET`   | `/submissions/:id`          | USER, ADMIN | Get submission detail                 |
 | `POST`  | `/submissions`              | USER        | Create submission                     |
 | `PATCH` | `/submissions/:id`          | USER        | Update own draft                      |
 | `POST`  | `/submissions/:id/resubmit` | USER        | Resubmit revised submission           |
-| `PATCH` | `/submissions/:id/status`   | ADMIN       | Update submission status              |
+| `PATCH` | `/submissions/:id/status`   | ADMIN       | Update status (triggers auto-publish) |
 | `POST`  | `/files/upload`             | USER, ADMIN | Upload file                           |
 | `GET`   | `/notifications`            | USER, ADMIN | Get own notifications                 |
 | `PATCH` | `/notifications/:id/read`   | USER, ADMIN | Mark notification as read             |
@@ -854,7 +463,6 @@ User hanya dapat mengubah notifikasi miliknya sendiri.
 | View Publisher Profile    |   ✅   |    ✅    |    ✅    |
 | View Upload Guides        |   ✅   |    ✅    |    ✅    |
 | View Published Catalog    |   ✅   |    ✅    |    ✅    |
-| Create Catalog Entry      |   ❌   |    ❌    |    ✅    |
 | Update Catalog Entry      |   ❌   |    ❌    |    ✅    |
 | View Own Submissions      |   ❌   |    ✅    |    ❌    |
 | View All Submissions      |   ❌   |    ❌    |    ✅    |
@@ -866,99 +474,3 @@ User hanya dapat mengubah notifikasi miliknya sendiri.
 | Upload File               |   ❌   |    ✅    |    ✅    |
 | View Notifications        |   ❌   | Own Only | Own Only |
 | Mark Notification as Read |   ❌   | Own Only | Own Only |
-
----
-
-# 15. Core Authorization Principles
-
-## Resource-Based Routing
-
-URL API merepresentasikan resource:
-
-```text
-/submissions
-/catalog
-/notifications
-```
-
-Bukan actor:
-
-```text
-/user/submissions
-/admin/submissions
-/public/catalog
-```
-
----
-
-## RBAC Determines Permission
-
-RBAC menentukan apakah role tertentu diperbolehkan melakukan sebuah action.
-
-Contoh:
-
-```text
-PATCH /submissions/:id/status
-
-USER  → Forbidden
-ADMIN → Allowed
-```
-
----
-
-## Ownership Determines Resource Scope
-
-Untuk USER, permission saja tidak cukup.
-
-Sistem juga harus memastikan resource tersebut milik user yang sedang login.
-
-```text
-Authenticated User
-        │
-        ▼
-Authorization Check
-        │
-        ▼
-Ownership Check
-        │
-        ├── Owner → Allow
-        │
-        └── Not Owner → Deny
-```
-
----
-
-## Admin Has Elevated Scope
-
-ADMIN menggunakan resource yang sama:
-
-```http
-GET /submissions
-```
-
-Namun memiliki scope akses berbeda.
-
-```text
-USER
-  ↓
-Own submissions only
-
-ADMIN
-  ↓
-All submissions
-```
-
-Dengan pendekatan ini, API tetap:
-
-- Konsisten
-- Resource-oriented
-- RESTful
-- Mudah dikembangkan
-- Tidak menduplikasi endpoint berdasarkan role
-- Memisahkan dengan jelas antara routing, RBAC, dan ownership authorization
-
----
-
-**API Contract Version:** `v1.0`
-
-**Architecture:** `Resource-Based API + RBAC + Ownership Authorization`
