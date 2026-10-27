@@ -1,151 +1,135 @@
-import Image from "next/image"
-import Link from "next/link"
+import React from "react";
+import Link from "next/link";
+import { BookOpen, Shield, User, ArrowRight, Sparkles, CheckCircle2, Lock } from "@repo/ui/icons";
+import { Button } from "@repo/ui/button";
+import { Badge } from "@repo/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@repo/ui/card";
 
-import { Card, CardDescription, CardHeader, CardTitle } from "@repo/ui/card"
-
-function Gradient({
-  conic,
-  className,
-  small
-}: Readonly<{
-  small?: boolean
-  conic?: boolean
-  className?: string
-}>) {
+export default function HomePage() {
   return (
-    <span
-      className={`absolute rounded-[100%] mix-blend-normal will-change-[filter] ${
-        small ? "blur-[32px]" : "blur-[75px]"
-      } ${conic ? "bg-glow-conic" : ""} ${className ?? ""}`}
-    />
-  )
-}
-
-const LINKS = [
-  {
-    title: "Docs",
-    href: "https://turbo.build/repo/docs",
-    description: "Find in-depth information about Turborepo features and API."
-  },
-  {
-    title: "Handbook",
-    href: "https://turbo.build/repo/docs/handbook",
-    description: "Learn more about monorepos with our handbook."
-  },
-  {
-    title: "Templates",
-    href: "https://turbo.build/repo/docs/getting-started/from-example",
-    description: "Choose from over 15 examples and deploy with a single click."
-  },
-  {
-    title: "Deploy",
-    href: "https://vercel.com/new",
-    description:
-      "Instantly deploy your Turborepo to a shareable URL with Vercel."
-  }
-]
-
-export default function Page() {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
-      <div className="z-10 w-full max-w-5xl items-center justify-between font-mono text-sm lg:flex">
-        <p className="fixed left-0 top-0 flex w-full justify-center border-b border-neutral-800 bg-zinc-800/30 bg-gradient-to-b from-inherit px-4 pb-6 pt-8 backdrop-blur-2xl lg:static lg:w-auto lg:rounded-xl lg:border lg:bg-gray-200 lg:p-4">
-          examples/with-tailwind -&nbsp;
-          <code className="font-mono font-bold">web</code>
-        </p>
-        <div className="fixed bottom-0 left-0 flex h-48 w-full items-end justify-center bg-gradient-to-t from-black via-black lg:static lg:h-auto lg:w-auto lg:bg-none">
-          <a
-            className="pointer-events-none flex place-items-center gap-2 p-8 lg:pointer-events-auto lg:p-0"
-            href="https://vercel.com?utm_source=create-turbo&utm_medium=basic&utm_campaign=create-turbo"
-            rel="noopener noreferrer"
-            target="_blank">
-            By{" "}
-            <Image
-              alt="Vercel Logo"
-              className="invert"
-              height={24}
-              priority
-              src="/vercel.svg"
-              width={100}
-            />
-          </a>
-        </div>
-      </div>
-
-      <div className="relative flex place-items-center">
-        <div className="relative z-0 flex w-auto flex-col items-center justify-between gap-8 pb-16 pt-[48px] font-sans md:pb-24 md:pt-16 lg:pb-32 lg:pt-20">
-          <div className="z-50 flex w-full items-center justify-center">
-            <div className="absolute min-h-[614px] min-w-[614px]">
-              <Image
-                alt="Turborepo"
-                height={614}
-                src="circles.svg"
-                width={614}
-              />
-            </div>
-            <div className="absolute z-50 flex h-64 w-64 items-center justify-center">
-              <Gradient
-                className="h-[120px] w-[120px] opacity-90"
-                conic
-                small
-              />
-            </div>
-
-            <div className="z-50 h-[120px] w-[120px]">
-              <Image
-                alt=""
-                height={120}
-                priority
-                src="turborepo.svg"
-                width={120}
-              />
-            </div>
-          </div>
-          <Gradient
-            className="top-[-500px] h-[1000px] w-[1000px] opacity-[0.15]"
-            conic
-          />
-          <div className="z-50 flex flex-col items-center justify-center gap-5 px-6 text-center lg:gap-6">
-            <svg
-              className="w-[160px] fill-white md:w-[200px]"
-              viewBox="0 0 506 50"
-              width={200}
-              xmlns="http://www.w3.org/2000/svg">
-              <title>Turborepo logo</title>
-              <path d="M53.7187 12.0038V1.05332H0.945312V12.0038H20.8673V48.4175H33.7968V12.0038H53.7187Z" />
-              <path d="M83.5362 49.1431C99.764 49.1431 108.67 40.8972 108.67 27.3081V1.05332H95.7401V26.0547C95.7401 33.6409 91.7821 37.9287 83.5362 37.9287C75.2904 37.9287 71.3324 33.6409 71.3324 26.0547V1.05332H58.4029V27.3081C58.4029 40.8972 67.3084 49.1431 83.5362 49.1431Z" />
-              <path d="M128.462 32.7174H141.325L151.484 48.4175H166.327L154.848 31.3321C161.313 29.0232 165.271 23.8778 165.271 16.8853C165.271 6.72646 157.685 1.05332 146.141 1.05332H115.532V48.4175H128.462V32.7174ZM128.462 22.4925V11.8719H145.481C150.033 11.8719 152.54 13.8509 152.54 17.2152C152.54 20.3816 150.033 22.4925 145.481 22.4925H128.462Z" />
-              <path d="M171.287 48.4175H205.128C215.683 48.4175 221.752 43.404 221.752 35.0262C221.752 29.419 218.189 25.593 213.967 23.8778C216.87 22.4925 220.432 19.1942 220.432 13.9828C220.432 5.60502 214.495 1.05332 204.006 1.05332H171.287V48.4175ZM183.689 19.59V11.542H202.687C206.249 11.542 208.228 12.9273 208.228 15.566C208.228 18.2047 206.249 19.59 202.687 19.59H183.689ZM183.689 29.2871H203.875C207.371 29.2871 209.284 31.0022 209.284 33.5749C209.284 36.1476 207.371 37.8628 203.875 37.8628H183.689V29.2871Z" />
-              <path d="M253.364 0.261719C236.806 0.261719 224.866 10.6185 224.866 24.7354C224.866 38.8523 236.806 49.2091 253.364 49.2091C269.922 49.2091 281.796 38.8523 281.796 24.7354C281.796 10.6185 269.922 0.261719 253.364 0.261719ZM253.364 11.4761C262.072 11.4761 268.602 16.6215 268.602 24.7354C268.602 32.8493 262.072 37.9947 253.364 37.9947C244.656 37.9947 238.126 32.8493 238.126 24.7354C238.126 16.6215 244.656 11.4761 253.364 11.4761Z" />
-              <path d="M300.429 32.7174H313.292L323.451 48.4175H338.294L326.815 31.3321C333.28 29.0232 337.238 23.8778 337.238 16.8853C337.238 6.72646 329.652 1.05332 318.108 1.05332H287.499V48.4175H300.429V32.7174ZM300.429 22.4925V11.8719H317.448C322 11.8719 324.507 13.8509 324.507 17.2152C324.507 20.3816 322 22.4925 317.448 22.4925H300.429Z" />
-              <path d="M343.254 1.05332V48.4175H389.299V37.467H355.92V29.7489H385.539V19.0622H355.92V12.0038H389.299V1.05332H343.254Z" />
-              <path d="M408.46 33.3111H425.677C437.221 33.3111 444.807 27.7699 444.807 17.2152C444.807 6.59453 437.221 1.05332 425.677 1.05332H395.53V48.4175H408.46V33.3111ZM408.46 22.5585V11.8719H424.951C429.569 11.8719 432.076 13.8509 432.076 17.2152C432.076 20.5135 429.569 22.5585 424.951 22.5585H408.46Z" />
-              <path d="M476.899 0.261719C460.341 0.261719 448.401 10.6185 448.401 24.7354C448.401 38.8523 460.341 49.2091 476.899 49.2091C493.456 49.2091 505.33 38.8523 505.33 24.7354C505.33 10.6185 493.456 0.261719 476.899 0.261719ZM476.899 11.4761C485.606 11.4761 492.137 16.6215 492.137 24.7354C492.137 32.8493 485.606 37.9947 476.899 37.9947C468.191 37.9947 461.66 32.8493 461.66 24.7354C461.66 16.6215 468.191 11.4761 476.899 11.4761Z" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <div className="z-50 mb-32 grid gap-4 text-center lg:mb-0 lg:w-full lg:max-w-5xl lg:grid-cols-4 lg:text-left">
-        {LINKS.map(({ title, href, description }) => (
-          <Link
-            key={title}
-            href={`${href}?utm_source=create-turbo&utm_medium=with-tailwind&utm_campaign=create-turbo`}
-            target="_blank">
-            <Card className="group transition-colors hover:border-neutral-700 hover:bg-gray-200">
-              <CardHeader>
-                <CardTitle>
-                  {title}{" "}
-                  <span className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none">
-                    -&gt;
-                  </span>
-                </CardTitle>
-                <CardDescription>{description}</CardDescription>
-              </CardHeader>
-            </Card>
+    <div className="min-h-screen bg-[#0a0a0a] text-[#f4f4f0] flex flex-col justify-between font-sans selection:bg-[#ccff00] selection:text-[#0a0a0a]">
+      {/* Top Header */}
+      <header className="border-b-2 border-[#262626] bg-[#0d0d0d] sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="font-serif italic text-2xl font-black text-white tracking-tight">
+              sastra serkap.
+            </span>
+            <span className="h-2 w-2 rounded-full bg-[#ccff00] inline-block" />
+            <span className="hidden sm:inline-block ml-3 text-[11px] font-bold uppercase tracking-widest text-[#777777] border-l-2 border-[#333333] pl-3 font-sans">
+              Penerbitan Sastra & Puisi
+            </span>
           </Link>
-        ))}
-      </div>
-    </main>
-  )
+
+          <div className="flex items-center gap-3">
+            <Link href="/login">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                <Lock className="h-3 w-3" />
+                Login Redaksi
+              </Button>
+            </Link>
+            <Link href="/dashboard">
+              <Button size="sm" className="gap-1.5 text-xs shadow-[3px_3px_0px_#ffffff]">
+                Buka Dashboard
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <main className="max-w-5xl mx-auto px-6 py-16 sm:py-24 text-center space-y-8 flex-1 flex flex-col justify-center">
+        <div className="inline-flex items-center gap-2 rounded-xs border-2 border-[#333333] bg-[#141414] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#ccff00] mx-auto shadow-[2px_2px_0px_#222]">
+          <Sparkles className="h-3.5 w-3.5 text-[#ccff00]" />
+          Platform Editorial Sastra Mandiri & Transparan
+        </div>
+
+        <div className="space-y-4 max-w-3xl mx-auto">
+          <h1 className="font-serif italic text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] text-white">
+            Ruang Kurasi & Penerbitan Sastra Digital.
+          </h1>
+          <p className="text-base sm:text-lg text-[#aaaaaa] leading-relaxed max-w-2xl mx-auto font-sans">
+            Menghubungkan penulis sastra dan dewan redaksi dalam satu dapur terpadu. Pengajuan mandiri, transparansi kurasi, dan publikasi otomatis karya sastra terpilih.
+          </p>
+        </div>
+
+        {/* Dual Role Entry Cards — Serkap Brutalist Print Aesthetic */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto pt-6 text-left w-full">
+          {/* Card Admin */}
+          <div className="rounded-xs border-2 border-[#333333] bg-[#111111] p-6 shadow-[5px_5px_0px_rgba(255,255,255,0.06)] hover:border-[#ccff00] transition-all flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xs bg-[#1a1a1a] border border-[#333333] text-[#ccff00]">
+                  <Shield className="h-5 w-5" />
+                </div>
+                <Badge variant="default">Admin Editor</Badge>
+              </div>
+              <h2 className="text-xl font-serif italic font-bold text-white tracking-tight">
+                Meja Kurasi Dewan Redaksi
+              </h2>
+              <p className="text-xs text-[#888888] leading-relaxed">
+                Akses kurasi naskah masuk, telaah naskah, permintaan perbaikan beranotasi ke penulis, hingga persetujuan terbit otomatis ke katalog publik.
+              </p>
+            </div>
+            <div className="pt-6">
+              <Link href="/dashboard">
+                <Button className="w-full gap-2">
+                  Masuk Meja Editor
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          {/* Card Writer */}
+          <div className="rounded-xs border-2 border-[#333333] bg-[#111111] p-6 shadow-[5px_5px_0px_rgba(255,255,255,0.06)] hover:border-[#ffffff] transition-all flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xs bg-[#1a1a1a] border border-[#333333] text-white">
+                  <User className="h-5 w-5" />
+                </div>
+                <Badge variant="secondary">Penulis (Writer)</Badge>
+              </div>
+              <h2 className="text-xl font-serif italic font-bold text-white tracking-tight">
+                Ruang Pengajuan Penulis
+              </h2>
+              <p className="text-xs text-[#888888] leading-relaxed">
+                Kirim manuskrip novel, cerpen, atau kumpulan puisi secara mandiri. Pantau tahapan kurasi redaksi dan unggah naskah revisi dengan cepat.
+              </p>
+            </div>
+            <div className="pt-6">
+              <Link href="/dashboard/submissions/new">
+                <Button variant="outline" className="w-full gap-2 hover:border-[#ffffff] hover:text-white">
+                  Ajukan Naskah Baru
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Feature Highlights */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-10 text-xs text-[#888888] text-left max-w-3xl mx-auto w-full">
+          <div className="flex items-start gap-2.5 border-l-2 border-[#2b2b2b] pl-3">
+            <CheckCircle2 className="h-4 w-4 text-[#ccff00] shrink-0 mt-0.5" />
+            <span>Alur terstruktur menggantikan pengiriman manual Gmail.</span>
+          </div>
+          <div className="flex items-start gap-2.5 border-l-2 border-[#2b2b2b] pl-3">
+            <CheckCircle2 className="h-4 w-4 text-[#ccff00] shrink-0 mt-0.5" />
+            <span>Karya disetujui otomatis terbit ke katalog publik Sastra Serkap.</span>
+          </div>
+          <div className="flex items-start gap-2.5 border-l-2 border-[#2b2b2b] pl-3">
+            <CheckCircle2 className="h-4 w-4 text-[#ccff00] shrink-0 mt-0.5" />
+            <span>Role switcher terintegrasi untuk pengujian UI Admin dan Penulis.</span>
+          </div>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t-2 border-[#262626] py-6 text-center text-xs text-[#666666] bg-[#0a0a0a]">
+        <p>&copy; 2026 Penerbitan Sastra Serkap. Seluruh hak cipta dilindungi undang-undang.</p>
+      </footer>
+    </div>
+  );
 }
