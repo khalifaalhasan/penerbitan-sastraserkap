@@ -34,6 +34,8 @@ export function SubmissionsListContainer() {
   });
 
   const loadData = () => {
+    // Data Dummy: Mengambil data naskah simulasi terpaginasi dari submissionService lokal
+    // Disini: Hubungkan fungsi ini dengan endpoint GET /submissions?status={status}&type={type}&search={search}&page={page}&limit={limit}
     const res = submissionService.getSubmissions({
       role: activeRole,
       userId: currentUser.id,

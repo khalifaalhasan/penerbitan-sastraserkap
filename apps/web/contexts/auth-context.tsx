@@ -18,6 +18,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const AUTH_STORAGE_KEY = "sastra_serkap_auth_user";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  // Data Dummy: Persona pengguna awal untuk pengujian visual UI (Ahmad Fikri - Admin, Khalifa Al-Hasan - Penulis)
+  // Disini: Hubungkan inisialisasi user dengan session check Better Auth dan GET /auth/me
   const [currentUser, setCurrentUser] = useState<User>(() => MOCK_USERS[0]!);
   const [mounted, setMounted] = useState(false);
 

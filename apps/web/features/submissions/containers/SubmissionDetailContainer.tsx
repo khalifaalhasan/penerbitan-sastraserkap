@@ -35,6 +35,8 @@ export function SubmissionDetailContainer() {
 
   const loadData = () => {
     if (!submissionId) return;
+    // Data Dummy: Mengambil detail naskah dari local storage simulasi
+    // Disini: Hubungkan dengan endpoint GET /submissions/:id sesuai docs/api-contract.md
     const found = submissionService.getSubmissionById(
       submissionId,
       activeRole,
@@ -80,6 +82,8 @@ export function SubmissionDetailContainer() {
   // Action handlers
   const handleStartReview = () => {
     try {
+      // Disini: Hubungkan aksi mulai review dengan endpoint PATCH /submissions/:id/status (status: IN_REVIEW)
+      // Data Dummy: Memperbarui status ke IN_REVIEW secara lokal
       const updated = submissionService.updateSubmissionStatus(
         submission.id,
         "IN_REVIEW",
@@ -107,6 +111,8 @@ export function SubmissionDetailContainer() {
 
     setIsSubmittingAction(true);
     try {
+      // Disini: Hubungkan keputusan editor dengan endpoint PATCH /submissions/:id/status (status: APPROVED/ACTION_REQUIRED/REJECTED)
+      // Data Dummy: Memperbarui status kurasi secara lokal
       const updated = submissionService.updateSubmissionStatus(
         submission.id,
         decision,
@@ -143,6 +149,8 @@ export function SubmissionDetailContainer() {
 
     setIsSubmittingAction(true);
     try {
+      // Disini: Hubungkan pengiriman revisi dengan endpoint POST /submissions/:id/resubmit sesuai docs/api-contract.md
+      // Data Dummy: Menyimpan berkas revisi dan catatan ke local storage simulasi
       const updated = submissionService.resubmitSubmission(
         submission.id,
         {

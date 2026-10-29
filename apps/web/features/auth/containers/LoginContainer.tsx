@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/auth-context";
 export function LoginContainer() {
   const router = useRouter();
   const { setRole } = useAuth();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleLoginAdmin = () => {
@@ -36,18 +36,18 @@ export function LoginContainer() {
 
         {/* Form Input Statis */}
         <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
-          {/* 3. Input username */}
+          {/* 3. Input email */}
           <div>
             <label className="block text-xs uppercase font-bold text-[#888888] mb-2 font-sans tracking-wider">
-              USERNAME REDAKSI
+              EMAIL REDAKSI
             </label>
             <input
-              type="text"
-              name="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              type="email"
+              name="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full border-2 border-[#333333] bg-[#1a1a1a] p-3.5 text-white font-sans text-sm focus:border-[#ccff00] focus:outline-none transition-colors"
-              placeholder="Masukkan username"
+              placeholder="editor@sastraserkap.id"
             />
           </div>
 
@@ -66,8 +66,9 @@ export function LoginContainer() {
             />
           </div>
 
-          {/* 5. Tombol MASUK KE DAPUR (Statis / Tanpa Autentikasi Palsu) */}
+          {/* 5. Tombol MASUK KE DAPUR (Statis / Siap Integrasi) */}
           <div className="pt-2 space-y-3">
+            {/* Disini: Hubungkan form login dengan client Better Auth (signIn.email) saat endpoint auth dikonfirmasi */}
             <button
               type="button"
               className="w-full bg-[#ccff00] text-[#0a0a0a] font-sans font-black uppercase py-3.5 text-center text-sm tracking-wider shadow-[4px_4px_0px_#ffffff] hover:shadow-[5px_5px_0px_#ffffff] hover:-translate-y-0.5 hover:-translate-x-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none transition-all cursor-pointer"
@@ -75,6 +76,7 @@ export function LoginContainer() {
               MASUK KE DAPUR
             </button>
 
+            {/* Data Dummy: Tombol simulasi role untuk memfasilitasi pengujian UI (Admin vs Penulis) tanpa server */}
             {/* 6. Tombol MASUK SEBAGAI ADMIN EDITOR */}
             <button
               type="button"

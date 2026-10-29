@@ -16,6 +16,8 @@ import {
 const SUBMISSIONS_STORAGE_KEY = "sastra_serkap_submissions";
 const CATALOG_STORAGE_KEY = "sastra_serkap_catalog";
 
+// Data Dummy: Menggunakan local storage sebagai media persistensi simulasi selama fase pengembangan frontend
+// Disini: Ganti fungsi-fungsi berikut untuk melakukan request HTTP ke endpoint backend saat server BE siap
 function getStoredSubmissions(): Submission[] {
   if (typeof window === "undefined") {
     return INITIAL_SUBMISSIONS;
@@ -96,7 +98,8 @@ export interface SubmissionStats {
 }
 
 export const submissionService = {
-  // TODO(API READ): Integrate GET /submissions. Reference: docs/api-contract.md
+  // Disini: Hubungkan fungsi ini dengan endpoint GET /submissions sesuai docs/api-contract.md
+  // Data Dummy: Saat ini memfilter dan memaginasi data naskah dari local storage
   getSubmissions(params: GetSubmissionsParams): PaginatedResult<Submission> {
     const all = getStoredSubmissions();
     const {
@@ -162,7 +165,8 @@ export const submissionService = {
     };
   },
 
-  // TODO(API READ): Integrate GET /submissions/:id. Reference: docs/api-contract.md
+  // Disini: Hubungkan fungsi ini dengan endpoint GET /submissions/:id sesuai docs/api-contract.md
+  // Data Dummy: Mengambil detail naskah berdasarkan ID dari local storage
   getSubmissionById(id: string, role: Role, userId: string): Submission | null {
     const all = getStoredSubmissions();
     const found = all.find((s) => s.id === id);
@@ -176,7 +180,8 @@ export const submissionService = {
     return found;
   },
 
-  // TODO(API CREATE): Integrate POST /submissions. Reference: docs/api-contract.md
+  // Disini: Hubungkan fungsi ini dengan endpoint POST /submissions sesuai docs/api-contract.md
+  // Data Dummy: Menyimpan naskah baru ke dalam local storage simulasi
   createSubmission(payload: {
     userId: string;
     authorName: string;
@@ -270,7 +275,8 @@ export const submissionService = {
     return newSubmission;
   },
 
-  // TODO(API EDIT): Integrate PATCH /submissions/:id/status. Reference: docs/api-contract.md
+  // Disini: Hubungkan fungsi ini dengan endpoint PATCH /submissions/:id/status sesuai docs/api-contract.md
+  // Data Dummy: Memperbarui status kurasi naskah dan auto-publish ke katalog lokal
   updateSubmissionStatus(
     id: string,
     newStatus: SubmissionStatus,
@@ -353,7 +359,8 @@ export const submissionService = {
     return updatedSubmission;
   },
 
-  // TODO(API CREATE): Integrate POST /submissions/:id/resubmit. Reference: docs/api-contract.md
+  // Disini: Hubungkan fungsi ini dengan endpoint POST /submissions/:id/resubmit sesuai docs/api-contract.md
+  // Data Dummy: Menambahkan file revisi versi baru ke dalam naskah di local storage
   resubmitSubmission(
     id: string,
     fileData: { fileName: string; fileUrl: string; fileSize?: string },
@@ -406,11 +413,14 @@ export const submissionService = {
     return updatedSubmission;
   },
 
-  // TODO(API READ): Integrate GET /catalog. Reference: docs/api-contract.md
+  // Disini: Hubungkan fungsi ini dengan endpoint GET /catalog sesuai docs/api-contract.md
+  // Data Dummy: Mengambil daftar karya yang telah di-approve dan terbit dari local storage
   getCatalog(): CatalogEntry[] {
     return getStoredCatalog();
   },
 
+  // Disini: Hubungkan kalkulasi metrik dengan agregasi server atau endpoint statistik backend jika tersedia
+  // Data Dummy: Menghitung jumlah status naskah berdasarkan data simulasi aktif
   getStats(role: Role, userId: string): SubmissionStats {
     const all = getStoredSubmissions();
     const dataset =

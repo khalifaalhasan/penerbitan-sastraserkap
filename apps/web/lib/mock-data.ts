@@ -5,6 +5,8 @@ import type {
   NotificationItem,
 } from "../types";
 
+// Data Dummy: Profil pengguna simulasi untuk menguji multi-role (ADMIN/USER) di frontend
+// Disini: Hubungkan dengan response GET /auth/me saat Better Auth telah terintegrasi di backend
 export const MOCK_USERS: User[] = [
   {
     id: "admin-1",
@@ -39,6 +41,8 @@ export const MOCK_USERS: User[] = [
   },
 ];
 
+// Data Dummy: Daftar naskah simulasi untuk pengembangan UI sebelum API backend tersedia
+// Disini: Hubungkan dengan endpoint GET /submissions sesuai docs/api-contract.md
 export const INITIAL_SUBMISSIONS: Submission[] = [
   {
     id: "sub-1",
@@ -620,6 +624,8 @@ export const INITIAL_SUBMISSIONS: Submission[] = [
   },
 ];
 
+// Data Dummy: Daftar karya katalog terbit untuk pengembangan UI katalog sebelum API backend tersedia
+// Disini: Hubungkan dengan endpoint GET /catalog sesuai docs/api-contract.md
 export const INITIAL_CATALOG_ENTRIES: CatalogEntry[] = [
   {
     id: "cat-1",
@@ -645,6 +651,8 @@ export const INITIAL_CATALOG_ENTRIES: CatalogEntry[] = [
   },
 ];
 
+// Data Dummy: Notifikasi in-app simulasi untuk pengujian komponen notifikasi
+// Disini: Hubungkan dengan endpoint GET /notifications sesuai docs/api-contract.md
 export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
     id: "notif-1",

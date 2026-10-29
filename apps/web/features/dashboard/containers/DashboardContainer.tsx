@@ -14,6 +14,8 @@ export function DashboardContainer() {
   const [recentSubmissions, setRecentSubmissions] = useState<Submission[]>([]);
 
   useEffect(() => {
+    // Data Dummy: Menghitung ringkasan statistik dan naskah terkini dari service mock lokal
+    // Disini: Hubungkan pemanggilan ini dengan endpoint analitik/statistik backend dan GET /submissions?limit=5
     const dataStats = submissionService.getStats(activeRole, currentUser.id);
     setStats(dataStats);
 

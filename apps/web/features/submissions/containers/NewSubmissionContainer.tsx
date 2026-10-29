@@ -48,6 +48,8 @@ export function NewSubmissionContainer() {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Data Dummy: Simulasi upload berkas ke client state dengan delay buatan
+  // Disini: Hubungkan fungsi ini dengan endpoint POST /files/upload (multipart/form-data) sesuai docs/api-contract.md
   const handleSimulateUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -91,6 +93,8 @@ export function NewSubmissionContainer() {
 
     setIsSubmitting(true);
     try {
+      // Disini: Hubungkan form submission dengan endpoint POST /submissions (Sastra/Puisi) sesuai docs/api-contract.md
+      // Data Dummy: Menyimpan naskah baru ke local storage simulasi
       const newSubmission = submissionService.createSubmission({
         userId: currentUser.id,
         authorName: currentUser.name,

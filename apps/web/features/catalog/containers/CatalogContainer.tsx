@@ -13,6 +13,8 @@ export function CatalogContainer() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
+    // Data Dummy: Mengambil daftar karya terbit dari local storage simulasi
+    // Disini: Hubungkan pemanggilan ini dengan endpoint GET /catalog sesuai docs/api-contract.md
     const list = submissionService.getCatalog();
     setCatalog(list);
   }, []);
