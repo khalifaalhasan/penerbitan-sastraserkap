@@ -44,14 +44,14 @@ export default function CatalogDashboardPage() {
               <h1 className="font-serif text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Katalog Terbit Penerbitan
               </h1>
-              <Badge variant="success" className="gap-1 font-mono text-[10px] font-bold uppercase tracking-wider">
+              {/* <Badge variant="success" className="gap-1 font-mono text-[10px] font-bold uppercase tracking-wider">
                 <Sparkles className="h-3 w-3" />
                 Live Auto-Publish
-              </Badge>
+              </Badge> */}
             </div>
-            <p className="mt-1 text-sm text-[#888888]">
+            {/* <p className="mt-1 text-sm text-[#888888]">
               Daftar karya sastra dan puisi yang telah disetujui (APPROVED) oleh dewan redaksi dan otomatis terbit ke katalog publik Sastra Serkap.
-            </p>
+            </p> */}
           </div>
         </div>
       </div>
@@ -108,9 +108,9 @@ export default function CatalogDashboardPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-[#222222] text-xs">
-                  <span className="font-mono text-[11px] text-[#666666] truncate max-w-[170px]">
+                  {/* <span className="font-mono text-[11px] text-[#666666] truncate max-w-[170px]">
                     /katalog/{entry.slug}
-                  </span>
+                  </span> */}
                   <Link href={`/dashboard/submissions/${entry.submissionId}`}>
                     <Button
                       variant="outline"

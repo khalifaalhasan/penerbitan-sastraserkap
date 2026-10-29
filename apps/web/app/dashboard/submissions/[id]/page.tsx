@@ -130,8 +130,8 @@ export default function SubmissionDetailPage() {
         decision === "APPROVED"
           ? "Naskah disetujui dan otomatis terbit ke katalog publik!"
           : decision === "ACTION_REQUIRED"
-          ? "Permintaan revisi telah dikirimkan ke penulis."
-          : "Naskah telah ditandai ditolak."
+            ? "Permintaan revisi telah dikirimkan ke penulis."
+            : "Naskah telah ditandai ditolak."
       );
       setTimeout(() => setActionSuccessMsg(""), 5000);
     } catch (err: any) {
@@ -392,7 +392,6 @@ export default function SubmissionDetailPage() {
                 Lampiran Berkas Manuskrip
               </CardTitle>
               <CardDescription>
-                Arsip file naskah yang diunggah ke storage sistem.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -476,15 +475,15 @@ export default function SubmissionDetailPage() {
                 <>
                   {(submission.status === "AWAITING_REVIEW" ||
                     submission.status === "RESUBMITTED") && (
-                    <Button
-                      onClick={handleStartReview}
-                      className="w-full gap-2"
-                      variant="default"
-                    >
-                      <Clock className="h-4 w-4" />
-                      Mulai Telaah Naskah
-                    </Button>
-                  )}
+                      <Button
+                        onClick={handleStartReview}
+                        className="w-full gap-2"
+                        variant="default"
+                      >
+                        <Clock className="h-4 w-4" />
+                        Mulai Telaah Naskah
+                      </Button>
+                    )}
 
                   {submission.status === "IN_REVIEW" && (
                     <div className="space-y-2">
@@ -603,7 +602,6 @@ export default function SubmissionDetailPage() {
                 Riwayat Status & Catatan Editorial
               </CardTitle>
               <CardDescription>
-                Jejak audit alur keputusan sesuai PRD FR4.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -692,8 +690,8 @@ export default function SubmissionDetailPage() {
                 {activeModal === "RESUBMIT"
                   ? "Catatan Penulis untuk Editor (Wajib)"
                   : activeModal === "APPROVE"
-                  ? "Catatan Apresiasi / Pengantar Terbit (Opsional)"
-                  : "Catatan Evaluasi / Alasan (Wajib)"}
+                    ? "Catatan Apresiasi / Pengantar Terbit (Opsional)"
+                    : "Catatan Evaluasi / Alasan (Wajib)"}
               </label>
               <Textarea
                 rows={4}
@@ -701,10 +699,10 @@ export default function SubmissionDetailPage() {
                   activeModal === "APPROVE"
                     ? "Contoh: Naskah sangat layak terbit dengan bahasa yang mengalir indah..."
                     : activeModal === "REVISE"
-                    ? "Tuliskan halaman atau bab yang perlu disunting ritme dan diksinya..."
-                    : activeModal === "REJECT"
-                    ? "Jelaskan alasan penolakan secara lugas dan etis..."
-                    : "Jelaskan bagian apa saja yang telah Anda perbaiki pada naskah ini..."
+                      ? "Tuliskan halaman atau bab yang perlu disunting ritme dan diksinya..."
+                      : activeModal === "REJECT"
+                        ? "Jelaskan alasan penolakan secara lugas dan etis..."
+                        : "Jelaskan bagian apa saja yang telah Anda perbaiki pada naskah ini..."
                 }
                 value={actionNote}
                 onChange={(e) => setActionNote(e.target.value)}

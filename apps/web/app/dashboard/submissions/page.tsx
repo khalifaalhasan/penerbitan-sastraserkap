@@ -83,11 +83,11 @@ function SubmissionsContent() {
           <h1 className="font-serif italic text-3xl sm:text-4xl font-black tracking-tight text-white">
             {activeRole === "ADMIN" ? "Semua Naskah Masuk." : "Daftar Naskah Saya."}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#888888]">
+          {/* <p className="mt-1 text-xs sm:text-sm text-[#888888]">
             {activeRole === "ADMIN"
               ? "Kelola proses kurasi naskah sastra & puisi dari para penulis. Filter berdasarkan status telaah atau jenis karya."
               : "Daftar naskah manuskrip yang telah atau sedang Anda ajukan ke dewan redaksi."}
-          </p>
+          </p> */}
         </div>
 
         {activeRole === "USER" && (
@@ -172,11 +172,10 @@ function SubmissionsContent() {
               setSelectedStatus("ALL");
               setCurrentPage(1);
             }}
-            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${
-              selectedStatus === "ALL"
+            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${selectedStatus === "ALL"
                 ? "border-[#ccff00] bg-[#ccff00] text-[#0a0a0a] shadow-[2px_2px_0px_#fff]"
                 : "border-[#333333] bg-[#161616] text-[#888888] hover:text-white"
-            }`}
+              }`}
           >
             Semua
           </button>
@@ -185,11 +184,10 @@ function SubmissionsContent() {
               setSelectedStatus("AWAITING_REVIEW");
               setCurrentPage(1);
             }}
-            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${
-              selectedStatus === "AWAITING_REVIEW"
+            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${selectedStatus === "AWAITING_REVIEW"
                 ? "border-[#ffaa00] bg-[#ffaa00] text-[#0a0a0a] shadow-[2px_2px_0px_#fff]"
                 : "border-[#333333] bg-[#161616] text-[#888888] hover:text-[#ffaa00]"
-            }`}
+              }`}
           >
             Menunggu Review
           </button>
@@ -198,11 +196,10 @@ function SubmissionsContent() {
               setSelectedStatus("IN_REVIEW");
               setCurrentPage(1);
             }}
-            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${
-              selectedStatus === "IN_REVIEW"
+            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${selectedStatus === "IN_REVIEW"
                 ? "border-[#00f0ff] bg-[#00f0ff] text-[#0a0a0a] shadow-[2px_2px_0px_#fff]"
                 : "border-[#333333] bg-[#161616] text-[#888888] hover:text-[#00f0ff]"
-            }`}
+              }`}
           >
             Sedang Ditelaah
           </button>
@@ -211,11 +208,10 @@ function SubmissionsContent() {
               setSelectedStatus("ACTION_REQUIRED");
               setCurrentPage(1);
             }}
-            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${
-              selectedStatus === "ACTION_REQUIRED"
+            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${selectedStatus === "ACTION_REQUIRED"
                 ? "border-[#ff3333] bg-[#ff3333] text-white shadow-[2px_2px_0px_#fff]"
                 : "border-[#333333] bg-[#161616] text-[#888888] hover:text-[#ff5555]"
-            }`}
+              }`}
           >
             Perlu Revisi
           </button>
@@ -224,11 +220,10 @@ function SubmissionsContent() {
               setSelectedStatus("APPROVED");
               setCurrentPage(1);
             }}
-            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${
-              selectedStatus === "APPROVED"
+            className={`rounded-xs px-3 py-1 text-[11px] font-black uppercase tracking-wider transition-all border ${selectedStatus === "APPROVED"
                 ? "border-[#ccff00] bg-[#ccff00] text-[#0a0a0a] shadow-[2px_2px_0px_#fff]"
                 : "border-[#333333] bg-[#161616] text-[#888888] hover:text-[#ccff00]"
-            }`}
+              }`}
           >
             Disetujui
           </button>

@@ -119,19 +119,19 @@ export default function NewSubmissionPage() {
         sastraDetail:
           type === "SASTRA"
             ? {
-                genre,
-                pageCount: Number(pageCount) || 100,
-                language,
-                isbn: null,
-              }
+              genre,
+              pageCount: Number(pageCount) || 100,
+              language,
+              isbn: null,
+            }
             : null,
         puisiDetail:
           type === "PUISI"
             ? {
-                theme,
-                stanzaCount: Number(stanzaCount) || 20,
-                wordCount: Number(wordCount) || 500,
-              }
+              theme,
+              stanzaCount: Number(stanzaCount) || 20,
+              wordCount: Number(wordCount) || 500,
+            }
             : null,
         fileName: uploadedFile?.name,
       });
@@ -157,9 +157,9 @@ export default function NewSubmissionPage() {
         <h1 className="font-serif text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Pengajuan Naskah Baru
         </h1>
-        <p className="mt-1 text-sm text-[#888888]">
+        {/* <p className="mt-1 text-sm text-[#888888]">
           Kirimkan manuskrip karya sastra atau kumpulan puisi Anda untuk diseleksi oleh dewan redaksi Penerbitan Sastra Serkap.
-        </p>
+        </p> */}
 
         {currentUser.role === "ADMIN" && (
           <div className="mt-3 flex items-start gap-2.5 rounded-xs border-2 border-amber-500/40 bg-[#1f1908] p-3 text-xs text-amber-300">
@@ -187,25 +187,22 @@ export default function NewSubmissionPage() {
               <button
                 type="button"
                 onClick={() => setType("SASTRA")}
-                className={`flex items-start gap-4 rounded-xs border-2 p-4 text-left transition-all ${
-                  type === "SASTRA"
+                className={`flex items-start gap-4 rounded-xs border-2 p-4 text-left transition-all ${type === "SASTRA"
                     ? "border-[#ccff00] bg-[#161616] shadow-[4px_4px_0px_#ccff00]"
                     : "border-[#2b2b2b] bg-[#0f0f0f] hover:border-[#444444]"
-                }`}
+                  }`}
               >
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xs font-bold ${
-                    type === "SASTRA"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xs font-bold ${type === "SASTRA"
                       ? "bg-[#ccff00] text-[#0a0a0a]"
                       : "bg-[#222222] text-[#888888]"
-                  }`}
+                    }`}
                 >
                   <BookOpen className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className={`font-mono text-sm font-bold uppercase tracking-wider ${
-                    type === "SASTRA" ? "text-white" : "text-[#cccccc]"
-                  }`}>
+                  <p className={`font-mono text-sm font-bold uppercase tracking-wider ${type === "SASTRA" ? "text-white" : "text-[#cccccc]"
+                    }`}>
                     Prosa / Sastra
                   </p>
                   <p className="mt-1 text-xs text-[#888888] leading-relaxed">
@@ -217,25 +214,22 @@ export default function NewSubmissionPage() {
               <button
                 type="button"
                 onClick={() => setType("PUISI")}
-                className={`flex items-start gap-4 rounded-xs border-2 p-4 text-left transition-all ${
-                  type === "PUISI"
+                className={`flex items-start gap-4 rounded-xs border-2 p-4 text-left transition-all ${type === "PUISI"
                     ? "border-[#ccff00] bg-[#161616] shadow-[4px_4px_0px_#ccff00]"
                     : "border-[#2b2b2b] bg-[#0f0f0f] hover:border-[#444444]"
-                }`}
+                  }`}
               >
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xs font-bold ${
-                    type === "PUISI"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xs font-bold ${type === "PUISI"
                       ? "bg-[#ccff00] text-[#0a0a0a]"
                       : "bg-[#222222] text-[#888888]"
-                  }`}
+                    }`}
                 >
                   <Feather className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className={`font-mono text-sm font-bold uppercase tracking-wider ${
-                    type === "PUISI" ? "text-white" : "text-[#cccccc]"
-                  }`}>
+                  <p className={`font-mono text-sm font-bold uppercase tracking-wider ${type === "PUISI" ? "text-white" : "text-[#cccccc]"
+                    }`}>
                     Kumpulan Puisi
                   </p>
                   <p className="mt-1 text-xs text-[#888888] leading-relaxed">

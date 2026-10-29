@@ -31,7 +31,7 @@ export function Navbar({ onOpenSidebar }: NavbarProps) {
           <Menu className="h-5 w-5" />
         </button>
 
-        <div className="hidden sm:block">
+        {/* <div className="hidden sm:block">
           <p className="text-[11px] font-bold uppercase tracking-widest text-[#777777] font-sans">
             Sistem Manajemen Penerbitan Sastra & Puisi
           </p>
@@ -40,7 +40,7 @@ export function Navbar({ onOpenSidebar }: NavbarProps) {
               ? "Meja Kurasi & Dewan Redaksi Editorial"
               : "Bilik Pengajuan Naskah Mandiri Penulis"}
           </p>
-        </div>
+        </div> */}
       </div>
 
       {/* Right: Mock Role Switcher & Profile */}
@@ -50,11 +50,10 @@ export function Navbar({ onOpenSidebar }: NavbarProps) {
           <button
             type="button"
             onClick={() => setRole("ADMIN")}
-            className={`flex items-center gap-1.5 rounded-xs px-2.5 py-1 text-[11px] font-black uppercase tracking-wider transition-all ${
-              activeRole === "ADMIN"
+            className={`flex items-center gap-1.5 rounded-xs px-2.5 py-1 text-[11px] font-black uppercase tracking-wider transition-all ${activeRole === "ADMIN"
                 ? "border border-[#ccff00] bg-[#ccff00] text-[#0a0a0a] shadow-[2px_2px_0px_#fff]"
                 : "border border-transparent text-[#888888] hover:text-white"
-            }`}
+              }`}
           >
             <Shield className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Admin Editor</span>
@@ -63,11 +62,10 @@ export function Navbar({ onOpenSidebar }: NavbarProps) {
           <button
             type="button"
             onClick={() => setRole("USER")}
-            className={`flex items-center gap-1.5 rounded-xs px-2.5 py-1 text-[11px] font-black uppercase tracking-wider transition-all ${
-              activeRole === "USER"
+            className={`flex items-center gap-1.5 rounded-xs px-2.5 py-1 text-[11px] font-black uppercase tracking-wider transition-all ${activeRole === "USER"
                 ? "border border-[#ccff00] bg-[#ccff00] text-[#0a0a0a] shadow-[2px_2px_0px_#fff]"
                 : "border border-transparent text-[#888888] hover:text-white"
-            }`}
+              }`}
           >
             <UserIcon className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Penulis (Writer)</span>
@@ -117,11 +115,10 @@ export function Navbar({ onOpenSidebar }: NavbarProps) {
                           setUser(u);
                           setUserDropdownOpen(false);
                         }}
-                        className={`flex w-full items-center justify-between px-2.5 py-2 text-left text-xs rounded-xs border transition-all ${
-                          isSelected
+                        className={`flex w-full items-center justify-between px-2.5 py-2 text-left text-xs rounded-xs border transition-all ${isSelected
                             ? "border-[#ccff00] bg-[#1a1a1a] text-white font-bold"
                             : "border-transparent text-[#999999] hover:bg-[#1a1a1a] hover:text-white"
-                        }`}
+                          }`}
                       >
                         <div>
                           <p className="text-white text-xs">{u.name}</p>

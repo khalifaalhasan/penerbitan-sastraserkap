@@ -96,9 +96,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col border-r-2 border-[#262626] bg-[#0d0d0d] text-[#f4f4f0] transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col border-r-2 border-[#262626] bg-[#0d0d0d] text-[#f4f4f0] transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         {/* Brand Header — Iconic Serkap Style */}
         <div className="flex h-20 items-center justify-between border-b-2 border-[#262626] px-6 bg-[#0a0a0a]">
@@ -112,9 +111,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               </span>
               <span className="h-2 w-2 rounded-full bg-[#ccff00] inline-block animate-pulse" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#888888] font-sans">
-              Dapur Redaksi Editorial
-            </span>
           </Link>
           <button
             onClick={onClose}
@@ -157,16 +153,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`group flex items-center gap-3 rounded-xs border-2 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all ${
-                  isActive
-                    ? "border-[#ccff00] bg-[#ccff00] text-[#0a0a0a] shadow-[3px_3px_0px_#ffffff] -translate-y-0.5"
-                    : "border-transparent text-[#a0a0a0] hover:border-[#333333] hover:bg-[#161616] hover:text-white"
-                }`}
+                className={`group flex items-center gap-3 rounded-xs border-2 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all ${isActive
+                  ? "border-[#ccff00] bg-[#ccff00] text-[#0a0a0a] shadow-[3px_3px_0px_#ffffff] -translate-y-0.5"
+                  : "border-transparent text-[#a0a0a0] hover:border-[#333333] hover:bg-[#161616] hover:text-white"
+                  }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-110 ${
-                    isActive ? "text-[#0a0a0a]" : "text-[#777777] group-hover:text-[#ccff00]"
-                  }`}
+                  className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-110 ${isActive ? "text-[#0a0a0a]" : "text-[#777777] group-hover:text-[#ccff00]"
+                    }`}
                 />
                 <span>{item.title}</span>
               </Link>
@@ -179,16 +173,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <div className="rounded-xs border-2 border-[#2b2b2b] bg-[#141414] p-3 shadow-[2px_2px_0px_rgba(0,0,0,0.8)]">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#888888]">
-                Status Mock FE:
+                Status:
               </span>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#ccff00]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#ccff00]" />
                 Aktif (Offline)
               </span>
             </div>
-            <p className="mt-1 text-[11px] text-[#777777] leading-relaxed">
-              Penyimpanan lokal browser aktif. Siap disambungkan ke API NestJS.
-            </p>
           </div>
 
           <div className="flex gap-2">

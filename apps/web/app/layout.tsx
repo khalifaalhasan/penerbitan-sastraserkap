@@ -16,7 +16,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Penerbitan Sastra Serkap — Platform Kurasi & Naskah",
+  title: "Penerbitan & Media Sastra Serkap",
   description:
     "Platform digital terpadu penerbitan karya sastra dan puisi Sastra Serkap.",
 };

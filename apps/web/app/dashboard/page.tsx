@@ -57,11 +57,11 @@ export default function DashboardOverviewPage() {
               {activeRole === "ADMIN" ? "Editor" : "Penulis"}
             </Badge>
           </div>
-          <p className="mt-2 text-xs sm:text-sm text-[#888888] leading-relaxed max-w-2xl">
+          {/* <p className="mt-2 text-xs sm:text-sm text-[#888888] leading-relaxed max-w-2xl">
             {activeRole === "ADMIN"
               ? "Pantau dan kurasi manuskrip sastra & puisi yang diajukan para penulis ke Penerbitan Sastra Serkap. Tinjau naskah, kirim masukan revisi, atau setujui karya untuk otomatis terbit."
               : "Kelola seluruh karya yang Anda ajukan, pantau status kurasi redaksi secara transparan, dan tanggapi catatan perbaikan editor."}
-          </p>
+          </p> */}
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
@@ -95,9 +95,6 @@ export default function DashboardOverviewPage() {
               <div className="mt-3 text-3xl font-black font-serif italic text-white">
                 {stats.total}
               </div>
-              <p className="text-[11px] text-[#666666] mt-1">
-                Seluruh arsip naskah dalam sistem
-              </p>
             </div>
 
             <div className="rounded-xs border-2 border-[#ffaa00] bg-[#121212] p-5 shadow-[3px_3px_0px_rgba(255,170,0,0.3)]">
@@ -108,9 +105,6 @@ export default function DashboardOverviewPage() {
               <div className="mt-3 text-3xl font-black font-serif italic text-[#ffaa00]">
                 {stats.awaitingReview}
               </div>
-              <p className="text-[11px] text-[#888888] mt-1">
-                Perlu ditinjau oleh tim redaksi
-              </p>
             </div>
 
             <div className="rounded-xs border-2 border-[#00f0ff] bg-[#121212] p-5 shadow-[3px_3px_0px_rgba(0,240,255,0.3)]">
@@ -121,9 +115,6 @@ export default function DashboardOverviewPage() {
               <div className="mt-3 text-3xl font-black font-serif italic text-[#00f0ff]">
                 {stats.inReview}
               </div>
-              <p className="text-[11px] text-[#888888] mt-1">
-                Dalam proses telaah mendalam
-              </p>
             </div>
 
             <div className="rounded-xs border-2 border-[#ccff00] bg-[#121212] p-5 shadow-[3px_3px_0px_#ccff00]">
@@ -134,9 +125,6 @@ export default function DashboardOverviewPage() {
               <div className="mt-3 text-3xl font-black font-serif italic text-[#ccff00]">
                 {stats.approved}
               </div>
-              <p className="text-[11px] text-[#888888] mt-1">
-                Karya live di katalog publik Serkap
-              </p>
             </div>
           </>
         ) : (
@@ -149,9 +137,6 @@ export default function DashboardOverviewPage() {
               <div className="mt-3 text-3xl font-black font-serif italic text-white">
                 {stats.total}
               </div>
-              <p className="text-[11px] text-[#666666] mt-1">
-                Total karya yang Anda ajukan
-              </p>
             </div>
 
             <div className="rounded-xs border-2 border-[#2b2b2b] bg-[#121212] p-5 shadow-[3px_3px_0px_#1c1c1c]">
@@ -162,9 +147,6 @@ export default function DashboardOverviewPage() {
               <div className="mt-3 text-3xl font-black font-serif italic text-white">
                 {stats.awaitingReview + stats.inReview}
               </div>
-              <p className="text-[11px] text-[#666666] mt-1">
-                Sedang dievaluasi oleh editor
-              </p>
             </div>
 
             <div className={`rounded-xs border-2 p-5 ${stats.actionRequired > 0 ? "border-[#ff3333] bg-[#121212] shadow-[3px_3px_0px_rgba(255,51,51,0.4)]" : "border-[#2b2b2b] bg-[#121212] shadow-[3px_3px_0px_#1c1c1c]"}`}>
@@ -175,9 +157,6 @@ export default function DashboardOverviewPage() {
               <div className="mt-3 text-3xl font-black font-serif italic text-[#ff5555]">
                 {stats.actionRequired}
               </div>
-              <p className="text-[11px] text-[#888888] mt-1">
-                Memerlukan unggahan perbaikan
-              </p>
             </div>
 
             <div className="rounded-xs border-2 border-[#ccff00] bg-[#121212] p-5 shadow-[3px_3px_0px_#ccff00]">
@@ -188,9 +167,6 @@ export default function DashboardOverviewPage() {
               <div className="mt-3 text-3xl font-black font-serif italic text-[#ccff00]">
                 {stats.approved}
               </div>
-              <p className="text-[11px] text-[#888888] mt-1">
-                Telah terbit ke katalog publik
-              </p>
             </div>
           </>
         )}
