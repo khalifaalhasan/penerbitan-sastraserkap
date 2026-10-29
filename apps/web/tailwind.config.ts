@@ -4,8 +4,12 @@ import type { Config } from "tailwindcss"
 export default {
   content: [
     "./app/**/*.{ts,tsx}",
+    "./features/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
+    "./constants/**/*.{ts,tsx}",
+    "./contexts/**/*.{ts,tsx}",
     "./lib/**/*.{ts,tsx}",
+    "./utils/**/*.{ts,tsx}",
     // We need to append the path to the ui to the content array so that
     // those classes are included correctly.
     "../../packages/ui/src/**/*.{ts,tsx}"

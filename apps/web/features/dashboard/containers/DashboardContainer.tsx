@@ -1,0 +1,47 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/auth-context";
+import { submissionService, type SubmissionStats } from "@/services/submission-service";
+import type { Submission } from "@/types";
+import { DashboardBanner } from "../components/DashboardBanner";
+import { DashboardStatsGrid } from "../components/DashboardStatsGrid";
+import { RecentSubmissionsTable } from "../components/RecentSubmissionsTable";
+
+export function DashboardContainer() {
+  const { activeRole, currentUser } = useAuth();
+  const [stats, setStats] = useState<SubmissionStats | null>(null);
+  const [recentSubmissions, setRecentSubmissions] = useState<Submission[]>([]);
+
+  useEffect(() => {
+    const dataStats = submissionService.getStats(activeRole, currentUser.id);
+    setStats(dataStats);
+
+    const list = submissionService.getSubmissions({
+      role: activeRole,
+      userId: currentUser.id,
+      limit: 5,
+    });
+    setRecentSubmissions(list.data);
+  }, [activeRole, currentUser.id]);
+
+  if (!stats) return null;
+
+  return (
+    <div className="space-y-8 font-sans">
+      <DashboardBanner
+        activeRole={activeRole}
+        currentUser={currentUser}
+        awaitingReviewCount={stats.awaitingReview}
+      />
+
+      <DashboardStatsGrid activeRole={activeRole} stats={stats} />
+
+      <RecentSubmissionsTable
+        activeRole={activeRole}
+        recentSubmissions={recentSubmissions}
+        actionRequiredCount={stats.actionRequired}
+      />
+    </div>
+  );
+}

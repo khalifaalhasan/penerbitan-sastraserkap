@@ -5,10 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "../../contexts/auth-context";
 import {
-  LayoutDashboard,
-  Files,
-  BookMarked,
-  Plus,
   RotateCcw,
   Shield,
   User as UserIcon,
@@ -17,6 +13,7 @@ import {
 } from "@repo/ui/icons";
 import { Badge } from "@repo/ui/badge";
 import { submissionService } from "../../services/submission-service";
+import { ADMIN_NAV_ITEMS, WRITER_NAV_ITEMS } from "../../constants/navigation.constants";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -25,57 +22,9 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { activeRole, currentUser } = useAuth();
+  const { activeRole } = useAuth();
 
-  const adminNavItems = [
-    {
-      title: "Ringkasan Editorial",
-      href: "/dashboard",
-      icon: LayoutDashboard,
-      exact: true,
-    },
-    {
-      title: "Semua Naskah Masuk",
-      href: "/dashboard/submissions",
-      icon: Files,
-      exact: false,
-    },
-    {
-      title: "Katalog Terbit Publik",
-      href: "/dashboard/katalog",
-      icon: BookMarked,
-      exact: false,
-    },
-  ];
-
-  const userNavItems = [
-    {
-      title: "Beranda Penulis",
-      href: "/dashboard",
-      icon: LayoutDashboard,
-      exact: true,
-    },
-    {
-      title: "Naskah Saya",
-      href: "/dashboard/submissions",
-      icon: Files,
-      exact: false,
-    },
-    {
-      title: "Ajukan Naskah Baru",
-      href: "/dashboard/submissions/new",
-      icon: Plus,
-      exact: true,
-    },
-    {
-      title: "Katalog Terbit",
-      href: "/dashboard/katalog",
-      icon: BookMarked,
-      exact: false,
-    },
-  ];
-
-  const navItems = activeRole === "ADMIN" ? adminNavItems : userNavItems;
+  const navItems = activeRole === "ADMIN" ? ADMIN_NAV_ITEMS : WRITER_NAV_ITEMS;
 
   const handleResetData = () => {
     if (confirm("Reset seluruh data mock kembali ke kondisi awal?")) {

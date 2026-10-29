@@ -96,7 +96,7 @@ export interface SubmissionStats {
 }
 
 export const submissionService = {
-  // TODO(BE): GET /submissions?status={status}&type={type}&page={page}&limit={limit}
+  // TODO(API READ): Integrate GET /submissions. Reference: docs/api-contract.md
   getSubmissions(params: GetSubmissionsParams): PaginatedResult<Submission> {
     const all = getStoredSubmissions();
     const {
@@ -162,7 +162,7 @@ export const submissionService = {
     };
   },
 
-  // TODO(BE): GET /submissions/:id
+  // TODO(API READ): Integrate GET /submissions/:id. Reference: docs/api-contract.md
   getSubmissionById(id: string, role: Role, userId: string): Submission | null {
     const all = getStoredSubmissions();
     const found = all.find((s) => s.id === id);
@@ -176,7 +176,7 @@ export const submissionService = {
     return found;
   },
 
-  // TODO(BE): POST /submissions
+  // TODO(API CREATE): Integrate POST /submissions. Reference: docs/api-contract.md
   createSubmission(payload: {
     userId: string;
     authorName: string;
@@ -270,7 +270,7 @@ export const submissionService = {
     return newSubmission;
   },
 
-  // TODO(BE): PATCH /submissions/:id/status
+  // TODO(API EDIT): Integrate PATCH /submissions/:id/status. Reference: docs/api-contract.md
   updateSubmissionStatus(
     id: string,
     newStatus: SubmissionStatus,
@@ -353,7 +353,7 @@ export const submissionService = {
     return updatedSubmission;
   },
 
-  // TODO(BE): POST /submissions/:id/resubmit
+  // TODO(API CREATE): Integrate POST /submissions/:id/resubmit. Reference: docs/api-contract.md
   resubmitSubmission(
     id: string,
     fileData: { fileName: string; fileUrl: string; fileSize?: string },
@@ -406,7 +406,7 @@ export const submissionService = {
     return updatedSubmission;
   },
 
-  // TODO(BE): GET /catalog
+  // TODO(API READ): Integrate GET /catalog. Reference: docs/api-contract.md
   getCatalog(): CatalogEntry[] {
     return getStoredCatalog();
   },
