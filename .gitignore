@@ -34,3 +34,18 @@ yarn-error.log*
 
 # ui
 dist/
+
+# env
+.env
+.env.*
+!.env.example
+
+# prisma generated client
+apps/api/src/generated/
+
+# local runtime data/tools (never commit databases or binaries)
+.data/
+.tools/
+
+# typescript incremental build
+*.tsbuildinfo

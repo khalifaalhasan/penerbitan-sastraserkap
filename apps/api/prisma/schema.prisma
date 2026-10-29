@@ -1,0 +1,367 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum SubmissionType {
+  SASTRA
+  PUISI
+}
+
+enum SubmissionStatus {
+  DRAFT
+  AWAITING_REVIEW
+  IN_REVIEW
+  ACTION_REQUIRED
+  RESUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum GuideType {
+  SASTRA
+  PUISI
+  GENERAL
+}
+
+enum NotificationType {
+  STATUS_CHANGE
+  NEW_SUBMISSION
+  RESUBMISSION
+}
+
+model User {
+  id            String    @id @db.Uuid
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          Role      @default(USER)
+  banned        Boolean   @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions            Session[]
+  accounts            Account[]
+  submissions         Submission[]              @relation("SubmissionAuthor")
+  reviewedSubmissions Submission[]              @relation("SubmissionReviewer")
+  uploadedFiles       SubmissionFile[]          @relation("FileUploader")
+  statusHistories     SubmissionStatusHistory[] @relation("HistoryActor")
+  uploadGuides        UploadGuide[]             @relation("GuideUpdater")
+  notifications       Notification[]            @relation("NotificationRecipient")
+
+  @@map("user")
+}
+
+model Session {
+  id             String   @id @db.Uuid
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String   @db.Uuid
+  impersonatedBy String?  @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @db.Uuid
+  accountId             String
+  providerId            String
+  userId                String    @db.Uuid
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Submission {
+  id                String           @id @default(uuid()) @db.Uuid
+  userId            String           @db.Uuid
+  type              SubmissionType
+  title             String
+  description       String           @db.Text
+  status            SubmissionStatus @default(DRAFT)
+  currentReviewerId String?          @db.Uuid
+  penName           String?
+  authorBio         String?          @db.Text
+  authorPhone       String?
+  submittedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  author          User                      @relation("SubmissionAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  currentReviewer User?                     @relation("SubmissionReviewer", fields: [currentReviewerId], references: [id], onDelete: SetNull)
+  sastraDetail    SastraDetail?
+  puisiDetail     PuisiDetail?
+  files           SubmissionFile[]
+  histories       SubmissionStatusHistory[]
+  catalogEntry    CatalogEntry?
+  notifications   Notification[]
+
+  @@index([userId, status])
+  @@index([status, type])
+  @@index([submittedAt])
+}
+
+model SastraDetail {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @unique @db.Uuid
+  genre        String
+  pageCount    Int
+  language     String?
+  isbn         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+}
+
+model PuisiDetail {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @unique @db.Uuid
+  theme        String
+  stanzaCount  Int?
+  wordCount    Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+}
+
+model SubmissionFile {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @db.Uuid
+  fileUrl      String   @db.Text
+  fileName     String
+  version      Int
+  uploadedById String   @db.Uuid
+  uploadedAt   DateTime @default(now())
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  uploadedBy User       @relation("FileUploader", fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, version])
+  @@index([submissionId])
+}
+
+model SubmissionStatusHistory {
+  id           String            @id @default(uuid()) @db.Uuid
+  submissionId String            @db.Uuid
+  fromStatus   SubmissionStatus?
+  toStatus     SubmissionStatus
+  actorId      String            @db.Uuid
+  note         String?           @db.Text
+  createdAt    DateTime          @default(now())
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  actor      User       @relation("HistoryActor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId, createdAt])
+}
+
+model CatalogEntry {
+  id            String    @id @default(uuid()) @db.Uuid
+  submissionId  String    @unique @db.Uuid
+  slug          String    @unique
+  coverImageUrl String?
+  isPublished   Boolean   @default(true)
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([isPublished, publishedAt])
+}
+
+model PublisherProfile {
+  id           String   @id
+  name         String
+  about        String   @db.Text
+  vision       String?  @db.Text
+  mission      String?  @db.Text
+  contactEmail String
+  contactPhone String?
+  address      String?  @db.Text
+  logoUrl      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("publisher_profile")
+}
+
+model UploadGuide {
+  id          String    @id @default(uuid()) @db.Uuid
+  type        GuideType
+  content     String    @db.Text
+  updatedById String    @db.Uuid
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  updatedBy User @relation("GuideUpdater", fields: [updatedById], references: [id], onDelete: Cascade)
+
+  @@index([type])
+  @@map("upload_guide")
+}
+
+model Notification {
+  id                  String           @id @default(uuid()) @db.Uuid
+  userId              String           @db.Uuid
+  type                NotificationType
+  title               String
+  message             String           @db.Text
+  relatedSubmissionId String?          @db.Uuid
+  isRead              Boolean          @default(false)
+  createdAt           DateTime         @default(now())
+
+  user              User        @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  relatedSubmission Submission? @relation(fields: [relatedSubmissionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notification")
+}
+
+// ==========================================
+// Legacy editorial content (migrated from sastra_serkap)
+// ==========================================
+
+enum Status {
+  DRAFT
+  PUBLISHED
+}
+
+enum Rubrik {
+  SYAIR
+  TUTURAN_PANJANG
+  TUTUR_PANDANG
+  DARI_REDAKSI
+}
+
+model Penutur {
+  id         String   @id @default(uuid())
+  nama       String
+  slug       String?  @unique
+  bioSingkat String?  @db.Text
+  fotoUrl    String?
+  createdAt  DateTime @default(now())
+
+  karya     Karya[]
+  ilustrasi Ilustrasi[]
+
+  @@map("Penutur")
+}
+
+model Edisi {
+  id            String    @id @default(uuid())
+  nomorEdisi    String    @unique
+  temaJudul     String
+  slug          String?   @unique
+  status        Status    @default(DRAFT)
+  tanggalTerbit DateTime?
+  createdAt     DateTime  @default(now())
+
+  karya Karya[]
+
+  @@map("Edisi")
+}
+
+model Karya {
+  id            String    @id @default(uuid())
+  judul         String
+  slug          String    @unique
+  isiKarya      String    @db.Text
+  ilustrasiUrl  String?
+  rubrik        Rubrik
+  status        Status    @default(DRAFT)
+  tanggalTerbit DateTime?
+  penuturId     String?
+  edisiId       String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  penutur   Penutur?    @relation(fields: [penuturId], references: [id])
+  edisi     Edisi?      @relation(fields: [edisiId], references: [id])
+  ilustrasi Ilustrasi[]
+
+  @@index([status, rubrik])
+  @@index([edisiId])
+  @@map("Karya")
+}
+
+model Ilustrasi {
+  id           String   @id @default(uuid())
+  url          String
+  altText      String?
+  ilustratorId String?
+  createdAt    DateTime @default(now())
+
+  ilustrator Penutur? @relation(fields: [ilustratorId], references: [id])
+  karya      Karya[]
+
+  @@map("Ilustrasi")
+}
+
+model Buku {
+  id                 String   @id @default(uuid())
+  judul              String
+  slug               String   @unique
+  penulis            String
+  isbn               String?
+  tahunTerbit        String?
+  hargaAsliSoftCover Int?
+  hargaSoftCover     Int?
+  hargaAsliHardCover Int?
+  hargaHardCover     Int?
+  status             String   @default("Telah Terbit")
+  sinopsis           String?  @db.Text
+  sampulUrl          String?
+  linkWhatsapp       String?
+  linkShopee         String?
+  linkTokopedia      String?
+  linkTiktok         String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("Buku")
+}
