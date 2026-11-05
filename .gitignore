@@ -42,7 +42,7 @@ dist/
 # PADS — shared developer standards
 !.agents/
 .agents/*
-!.agents/Personal-AI-Development-Standard/
+.agents/Personal-AI-Development-Standard/
 # env
 .env
 .env.*
