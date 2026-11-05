@@ -49,5 +49,9 @@ export {
   Tag,
   Hash,
   Info,
-  Lock
+  Lock,
+  Mail,
+  Loader2,
+  KeyRound,
+  Fingerprint
 } from "lucide-react";

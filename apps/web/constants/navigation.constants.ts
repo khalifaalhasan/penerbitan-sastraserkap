@@ -3,6 +3,7 @@ import {
   Files,
   BookMarked,
   Plus,
+  User,
 } from "@repo/ui/icons";
 
 export interface NavItem {
@@ -31,6 +32,12 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: BookMarked,
     exact: false,
   },
+  {
+    title: "Pengaturan Profil",
+    href: "/dashboard/profile",
+    icon: User,
+    exact: true,
+  },
 ];
 
 export const WRITER_NAV_ITEMS: NavItem[] = [
@@ -57,5 +64,11 @@ export const WRITER_NAV_ITEMS: NavItem[] = [
     href: "/dashboard/katalog",
     icon: BookMarked,
     exact: false,
+  },
+  {
+    title: "Pengaturan Profil",
+    href: "/dashboard/profile",
+    icon: User,
+    exact: true,
   },
 ];

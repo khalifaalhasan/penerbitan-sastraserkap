@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import {
   submissionService,
@@ -17,14 +17,15 @@ import { SubmissionTable } from "../components/SubmissionTable";
 import { SubmissionPagination } from "../components/SubmissionPagination";
 
 export function SubmissionsListContainer() {
-  const { activeRole, currentUser } = useAuth();
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const { activeRole, currentUser } = useAuth();
 
-  const initialStatusParam = searchParams.get("status") as SubmissionStatus | null;
+  const statusParam = searchParams.get("status") as SubmissionStatus | null;
 
   const [search, setSearch] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<SubmissionStatus | "ALL">(
-    initialStatusParam || "ALL"
+    statusParam || "ALL"
   );
   const [selectedType, setSelectedType] = useState<SubmissionType | "ALL">("ALL");
   const [currentPage, setCurrentPage] = useState(1);
@@ -33,8 +34,16 @@ export function SubmissionsListContainer() {
     meta: { total: 0, page: 1, limit: 6, totalPages: 1 },
   });
 
-  const loadData = () => {
-    // Data Dummy: Mengambil data naskah simulasi terpaginasi dari submissionService lokal
+  // Sinkronisasi status filter dari query parameter URL jika berubah dari luar (misal: navigasi kartu dashboard)
+  useEffect(() => {
+    const currentParam = searchParams.get("status") as SubmissionStatus | null;
+    setSelectedStatus(currentParam || "ALL");
+  }, [searchParams]);
+
+  const loadData = useCallback(() => {
+    if (!currentUser) return;
+
+    // Mengambil data naskah terpaginasi dari submissionService
     // Disini: Hubungkan fungsi ini dengan endpoint GET /submissions?status={status}&type={type}&search={search}&page={page}&limit={limit}
     const res = submissionService.getSubmissions({
       role: activeRole,
@@ -46,17 +55,33 @@ export function SubmissionsListContainer() {
       limit: 6,
     });
     setResult(res);
-  };
+  }, [activeRole, currentUser, selectedStatus, selectedType, search, currentPage]);
 
   useEffect(() => {
     loadData();
-  }, [activeRole, currentUser.id, selectedStatus, selectedType, search, currentPage]);
+  }, [loadData]);
+
+  // Handler saat filter status diubah, perbarui URL query parameter secara reaktif
+  const handleStatusChange = (status: SubmissionStatus | "ALL") => {
+    setSelectedStatus(status);
+    setCurrentPage(1);
+
+    const params = new URLSearchParams(searchParams.toString());
+    if (status === "ALL") {
+      params.delete("status");
+    } else {
+      params.set("status", status);
+    }
+    const query = params.toString();
+    router.replace(`/dashboard/submissions${query ? `?${query}` : ""}`);
+  };
 
   const handleResetFilters = () => {
     setSearch("");
     setSelectedStatus("ALL");
     setSelectedType("ALL");
     setCurrentPage(1);
+    router.replace("/dashboard/submissions");
   };
 
   const hasActiveFilters =
@@ -70,11 +95,16 @@ export function SubmissionsListContainer() {
           <h1 className="font-serif italic text-3xl sm:text-4xl font-black tracking-tight text-white">
             {activeRole === "ADMIN" ? "Semua Naskah Masuk." : "Daftar Naskah Saya."}
           </h1>
+          <p className="mt-1 text-xs text-[#888888]">
+            {activeRole === "ADMIN"
+              ? "Antrean penelaahan dan kurasi naskah yang diajukan oleh para penulis."
+              : "Daftar naskah puisi dan karya sastra yang telah Anda ajukan ke dewan redaksi."}
+          </p>
         </div>
 
         {activeRole === "USER" && (
           <Link href="/dashboard/submissions/new">
-            <Button className="gap-2 shadow-[3px_3px_0px_#ffffff]">
+            <Button className="gap-2 shadow-[3px_3px_0px_#ffffff] text-xs">
               <Plus className="h-4 w-4" />
               Ajukan Naskah Baru
             </Button>
@@ -95,15 +125,12 @@ export function SubmissionsListContainer() {
           setCurrentPage(1);
         }}
         selectedStatus={selectedStatus}
-        onStatusChange={(status) => {
-          setSelectedStatus(status);
-          setCurrentPage(1);
-        }}
+        onStatusChange={handleStatusChange}
         onResetFilters={handleResetFilters}
         hasActiveFilters={hasActiveFilters}
       />
 
-      {/* Submissions Table & Pagination Card */}
+      {/* Table Section */}
       <Card className="rounded-xs border-2 border-[#2b2b2b] bg-[#111111] shadow-[4px_4px_0px_#1c1c1c]">
         <CardContent className="p-0">
           <SubmissionTable
@@ -111,15 +138,18 @@ export function SubmissionsListContainer() {
             activeRole={activeRole}
             onResetFilters={handleResetFilters}
           />
-
-          <SubmissionPagination
-            page={result.meta.page}
-            totalPages={result.meta.totalPages}
-            total={result.meta.total}
-            onPageChange={setCurrentPage}
-          />
         </CardContent>
       </Card>
+
+      {/* Pagination */}
+      {result.meta.totalPages > 1 && (
+        <SubmissionPagination
+          page={currentPage}
+          totalPages={result.meta.totalPages}
+          total={result.meta.total}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
+      )}
     </div>
   );
 }

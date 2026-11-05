@@ -29,12 +29,14 @@ export function NewSubmissionContainer() {
   const [wordCount, setWordCount] = useState<number>(1200);
 
   // Author Bio fields
-  const [penName, setPenName] = useState(currentUser.penName || currentUser.name);
+  const [penName, setPenName] = useState(currentUser?.penName || currentUser?.name || "");
   const [authorBio, setAuthorBio] = useState("Penulis sastra independen.");
   const [phone, setPhone] = useState("+62 812-3456-7890");
 
   useEffect(() => {
-    setPenName(currentUser.penName || currentUser.name);
+    if (currentUser) {
+      setPenName(currentUser.penName || currentUser.name);
+    }
   }, [currentUser]);
 
   // Mock File Upload state
@@ -81,6 +83,8 @@ export function NewSubmissionContainer() {
   };
 
   const handleSubmit = (isDraft: boolean) => {
+    if (!currentUser) return;
+
     // If not draft, validate strictly
     if (!isDraft && !validate()) {
       return;
@@ -151,7 +155,7 @@ export function NewSubmissionContainer() {
           Pengajuan Naskah Baru
         </h1>
 
-        {currentUser.role === "ADMIN" && (
+        {currentUser?.role === "ADMIN" && (
           <div className="mt-3 flex items-start gap-2.5 rounded-xs border-2 border-amber-500/40 bg-[#1f1908] p-3 text-xs text-amber-300">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-400" />
             <p>

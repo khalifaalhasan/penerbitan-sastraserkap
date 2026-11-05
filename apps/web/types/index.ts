@@ -18,6 +18,8 @@ export interface User {
   role: Role;
   avatarUrl?: string;
   penName?: string;
+  emailVerified?: boolean;
+  createdAt?: string;
 }
 
 export interface SastraDetail {

@@ -1,249 +1,276 @@
 # TODO List — Frontend Dashboard Sastra Serkap
 
-Dokumentasi ini merupakan catatan resmi progres frontend (FE), inventaris fitur yang telah selesai, daftar pekerjaan tersisa, persiapan integrasi API, serta dependensi terhadap Backend Developer (BE).
+> **Scope:** Frontend (FE) Dashboard Sastra Serkap  
+> **Tujuan dokumen:** Mencatat progres implementasi FE, kesiapan integrasi API, pekerjaan tersisa, serta dependensi yang perlu dikoordinasikan dengan Project Manager (PM) dan Backend Developer (BE).
 
 ---
 
-## 1. Project Overview
+## 1. Status Legend
 
-- **Tujuan Pengembangan Frontend:** Membangun antarmuka pengguna (*user interface*) modern bertema *editorial dark neo-brutalist* (`#0a0a0a`, `#111111`, `#ccff00`) untuk dashboard penerbitan karya sastra dan puisi, mencakup alur kurasi editorial bagi **Admin Editor** dan ruang pengajuan naskah mandiri bagi **Penulis**.
-- **Ruang Lingkup Pekerjaan FE:**
-  - Implementasi halaman visual, komponen tata letak, dan navigasi responsif.
-  - Pengelolaan state lokal, interaksi formulir, filter data, pencarian, dan paginasi.
-  - Penggunaan data simulasi (*mock data*) dan `localStorage` untuk memvalidasi interaksi UI sebelum backend siap.
-  - Persiapan integrasi API (HTTP client, types TypeScript, environment variables, penanda komentar).
-- **Batasan Tanggung Jawab FE dan BE:**
-  - **Tanggung Jawab FE:** UI/UX, navigasi klien, validasi form di browser, integrasi fetch data, penanganan loading/error state di antarmuka.
-  - **Tanggung Jawab BE (Bukan FE):** Implementasi server backend, skema database (Prisma/PostgreSQL), konfigurasi server Better Auth, otentikasi sesi di server, hak akses RBAC sesungguhnya, penyimpanan fisik berkas (S3/MinIO), dan business logic auto-publish server.
-- **Kondisi Implementasi Terakhir Berdasarkan Audit:**
-  - Seluruh halaman utama dan komponen UI telah selesai diimplementasikan dan diverifikasi di browser.
-  - Fitur saat ini berjalan dalam mode **Simulasi Data Lokal** (*dummy data & localStorage*).
-  - Belum ada integrasi dengan server backend riil (menunggu penyelesaian endpoint oleh developer backend).
+| Status | Keterangan |
+|---|---|
+| `DONE` | Pekerjaan selesai berdasarkan implementasi atau hasil verifikasi yang tersedia. |
+| `IN_PROGRESS` | Pekerjaan sedang dikerjakan. |
+| `READY` | Persiapan FE tersedia dan siap dilanjutkan ketika dependensi terpenuhi. |
+| `BLOCKED` | Pekerjaan belum dapat dilanjutkan karena ada dependensi atau keputusan yang belum tersedia. |
+| `VERIFY` | Implementasi perlu diperiksa atau diuji kembali. |
+| `BACKLOG` | Pekerjaan belum dimulai. |
+| `CANCELLED` | Pekerjaan dibatalkan berdasarkan keputusan proyek. |
+
+**Catatan:** `READY` berarti siap untuk dilanjutkan, bukan berarti integrasi atau fitur sudah berfungsi menggunakan backend sesungguhnya.
 
 ---
 
-## 2. Pekerjaan FE yang Sudah Selesai
+## 2. Completed — Frontend Implementation
 
-### A. Struktur dan Arsitektur Modular (Standar PADS)
-- [x] **Modularisasi Folder & Tanggung Jawab:** Memisahkan kode secara ketat ke dalam `features/`, `components/`, `services/`, `contexts/`, `constants/`, dan `utils/`.
-  - *File:* [apps/web/app/](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/app/) (seluruh `page.tsx` menjadi *thin page* 5–17 baris).
-  - *Perilaku teruji:* Navigasi antar rute instan tanpa duplikasi logika.
-- [x] **Root Redirection:** Otomatis mengarahkan rute root (`/`) ke halaman login (`/login`) via server-side redirect Next.js.
-  - *File:* [apps/web/app/page.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/app/page.tsx).
+### 2.1. Struktur dan Arsitektur FE
 
-### B. Halaman Login Redaksi (`/login`)
-- [x] **UI Login Neo-Brutalist:** Kartu terpusat dengan border `#333333`, bayangan tegas `shadow-[8px_8px_0px_#1e1e1e]`, logo serif `sastra serkap.`, dan teks `DAPUR REDAKSI`.
-  - *File:* [apps/web/features/auth/containers/LoginContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/auth/containers/LoginContainer.tsx).
-  - *Perilaku teruji:* Input email (`EMAIL REDAKSI`) bertipe `email`, input sandi bertipe `password`, dan tombol neon `MASUK KE DAPUR`.
-  - *Batasan:* Tombol login belum terhubung ke SDK Better Auth (menunggu server backend).
-- [x] **Role Switcher Pengujian di Login:** Tombol `MASUK SEBAGAI ADMIN EDITOR` dan `MASUK SEBAGAI PENULIS` untuk memfasilitasi pengujian UI tanpa server.
-  - *File:* [apps/web/features/auth/containers/LoginContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/auth/containers/LoginContainer.tsx#L78-L96).
+- [x] `DONE` — Memisahkan kode berdasarkan tanggung jawab melalui folder seperti `features/`, `components/`, `services/`, `contexts/`, `constants/`, dan `utils/`.
+- [x] `DONE` — Menjaga file halaman agar berfokus pada penyusunan dan pemanggilan komponen.
+- [x] `DONE` — Mengatur redirect halaman `/` menuju `/login`.
+- [x] `DONE` — Menyiapkan struktur service dan tipe data untuk mendukung integrasi berikutnya.
 
-### C. Layout, Navigasi, dan Persona Switcher
-- [x] **Sidebar Responsif:** Sidebar gelap `#0d0d0d` dengan tautan aktif berbasis rute, indikator status sistem offline, dan tombol reset data mock.
-  - *File:* [apps/web/components/layout/sidebar.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/components/layout/sidebar.tsx).
-- [x] **Navbar & Persona Switcher:** Menampilkan toggle cepat *Admin Editor* vs *Penulis (Writer)* serta dropdown akun persona (Ahmad Fikri vs Khalifa Al-Hasan).
-  - *File:* [apps/web/components/layout/navbar.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/components/layout/navbar.tsx).
-  - *Perilaku teruji:* Mengubah persona langsung menyaring data naskah sesuai kepemilikan penulis.
+### 2.2. Login dan Navigasi
 
-### D. Dashboard Overview (`/dashboard`)
-- [x] **Editorial Welcome Banner:** Menyapa nama user aktif dan menampilkan tombol aksi cepat sesuai role.
-  - *File:* [apps/web/features/dashboard/components/DashboardBanner.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/dashboard/components/DashboardBanner.tsx).
-- [x] **Grid Metrik 4 Kolom:** 4 kartu status responsif dengan warna status aksen yang dapat diklik untuk memfilter daftar naskah.
-  - *File:* [apps/web/features/dashboard/components/DashboardStatsGrid.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/dashboard/components/DashboardStatsGrid.tsx).
-  - *Batasan:* Data dihitung dari dataset lokal, bukan agregasi query database.
-- [x] **Tabel Naskah Terkini & Alert Revisi:** Menampilkan naskah terbaru dan banner peringatan naskah yang memerlukan tindakan (`ACTION_REQUIRED`).
-  - *File:* [apps/web/features/dashboard/components/RecentSubmissionsTable.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/dashboard/components/RecentSubmissionsTable.tsx).
+- [x] `DONE` — Membuat halaman `/login` dengan input email dan password.
+- [x] `DONE` — Menyediakan tombol pergantian persona untuk kebutuhan pengujian UI.
+- [x] `DONE` — Membuat sidebar dan navbar dashboard.
+- [x] `DONE` — Menyediakan navigasi antarmodul dashboard.
 
-### E. Daftar dan Filter Naskah (`/dashboard/submissions`)
-- [x] **Filter & Pencarian Komprehensif:** Input pencarian teks real-time, filter kategori (Semua/Sastra/Puisi), filter dropdown status, dan status pills.
-  - *File:* [apps/web/features/submissions/components/SubmissionFilters.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionFilters.tsx).
-- [x] **Tabel Naskah Editorial:** Menampilkan baris naskah lengkap dengan judul, penulis/editor reviewer, tanggal, status badge, dan tombol aksi.
-  - *File:* [apps/web/features/submissions/components/SubmissionTable.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionTable.tsx).
-- [x] **Paginasi Data:** Kontrol halaman Sebelumnya/Berikutnya dan indikator total naskah.
-  - *File:* [apps/web/features/submissions/components/SubmissionPagination.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionPagination.tsx).
-- [x] **Isolasi Kepemilikan Klien (Client Ownership Filtering):** Penulis hanya melihat naskahnya sendiri, sedangkan Admin melihat seluruh naskah.
-  - *File:* [apps/web/services/submission-service.ts](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/services/submission-service.ts#L112-L117).
+**Batasan saat ini:**
+- Login masih berupa UI dan belum terhubung ke autentikasi backend.
+- Pergantian persona merupakan mekanisme pengujian FE, bukan bukti autentikasi atau otorisasi yang sesungguhnya.
+- Tidak ada asumsi penggunaan endpoint `/auth/magic-link`.
+- Mekanisme login akan mengikuti konfigurasi Better Auth yang disepakati bersama BE.
 
-### F. Detail & Ruang Review Naskah (`/dashboard/submissions/[id]`)
-- [x] **Header & Status Banner:** Menampilkan breadcrumb, judul karya, nama penulis, tanggal masuk, dan banner penjelasan status.
-  - *File:* [apps/web/features/submissions/components/SubmissionDetailHeader.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionDetailHeader.tsx).
-- [x] **Spesifikasi Naskah & Sinopsis:** Menampilkan sinopsis lengkap, metadata genre/halaman/bahasa (Sastra) atau tema/bait/kata (Puisi), dan profil singkat penulis.
-  - *File:* [apps/web/features/submissions/components/SubmissionDetailOverview.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionDetailOverview.tsx).
-- [x] **Daftar Berkas & Riwayat Versi:** Menampilkan lampiran manuskrip, nomor versi, ukuran berkas, dan tombol simulasi unduh.
-  - *File:* [apps/web/features/submissions/components/SubmissionFilesCard.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionFilesCard.tsx).
-- [x] **Panel Aksi Editorial Kurator (Admin):**
-  - Tombol "Mulai Telaah Naskah" (mengubah status ke `IN_REVIEW`).
-  - Tombol persetujuan naskah (`APPROVED`) dengan trigger auto-publish simulasi ke katalog.
-  - Tombol permintaan revisi (`ACTION_REQUIRED`) dengan validasi wajib catatan.
-  - Tombol penolakan naskah (`REJECTED`) dengan validasi wajib catatan.
-  - *File:* [apps/web/features/submissions/components/SubmissionEditorialActions.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionEditorialActions.tsx).
-- [x] **Panel Aksi Penulis:**
-  - Tombol "Unggah Berkas Revisi" (hanya aktif saat status `ACTION_REQUIRED`).
-  - Tombol "Ajukan Draf Sekarang" (jika status `DRAFT`).
-  - *File:* [apps/web/features/submissions/components/SubmissionEditorialActions.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionEditorialActions.tsx).
-- [x] **Timeline Audit Log Historis:** Jejak kronologis status naskah mencakup nama aktor, tanggal, status sebelum/sesudah, dan catatan editor.
-  - *File:* [apps/web/features/submissions/components/SubmissionAuditTimeline.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionAuditTimeline.tsx).
-- [x] **Modal Dialog Keputusan:** Dialog konfirmasi keputusan kurator dan upload naskah revisi penulis.
-  - *File:* [apps/web/features/submissions/components/SubmissionDecisionModal.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/SubmissionDecisionModal.tsx).
+### 2.3. Dashboard
 
-### G. Form Pengajuan Naskah Baru (`/dashboard/submissions/new`)
-- [x] **Selektor Kategori Karya:** Pilihan visual neo-brutalist antara "Karya Sastra" dan "Kumpulan Puisi".
-  - *File:* [apps/web/features/submissions/components/NewSubmissionTypeSelector.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/NewSubmissionTypeSelector.tsx).
-- [x] **Formulir Dinamis & Validasi Input:** Formulir menyesuaikan field secara kondisional berdasarkan kategori yang dipilih, dengan validasi sinopsis minimal 20 karakter, judul, dan nama pena.
-  - *File:* [apps/web/features/submissions/components/NewSubmissionForm.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/components/NewSubmissionForm.tsx).
-- [x] **Simulasi Upload Berkas Manuskrip:** Input file dengan progress loading simulasi dan pembacaan ukuran file asli di browser.
-  - *File:* [apps/web/features/submissions/containers/NewSubmissionContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/containers/NewSubmissionContainer.tsx#L51-L64).
-  - *Batasan:* Berkas disimpan secara virtual di client state, belum diunggah ke Object Storage fisik S3.
-- [x] **Opsi Simpan Draf vs Submit Kurasi:** Tombol "Simpan Sebagai Draf" (status `DRAFT`) dan "Kirim Naskah untuk Dikurasi" (status `AWAITING_REVIEW`).
-  - *File:* [apps/web/features/submissions/containers/NewSubmissionContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/containers/NewSubmissionContainer.tsx#L81-L133).
+- [x] `DONE` — Membuat empat kartu metrik dashboard.
+- [x] `DONE` — Membuat tabel naskah terbaru.
+- [x] `DONE` — Menampilkan informasi atau peringatan pada dashboard.
 
-### H. Katalog Karya Terbit (`/dashboard/katalog`)
-- [x] **Grid Kartu Buku Terbit:** Kartu sampul editorial dengan metadata lengkap (judul, penulis, tipe, tanggal terbit, spesifikasi).
-  - *File:* [apps/web/features/catalog/components/CatalogCard.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/catalog/components/CatalogCard.tsx).
-- [x] **Pencarian Katalog Instan:** Pencarian instan judul buku, penulis, dan slug.
-  - *File:* [apps/web/features/catalog/containers/CatalogContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/catalog/containers/CatalogContainer.tsx#L20-L26).
-- [x] **Mekanisme Auto-Publish Simulasi:** Naskah yang disetujui (`APPROVED`) di ruang kurasi otomatis menghasilkan entri katalog baru dengan slug terformat.
-  - *File:* [apps/web/services/submission-service.ts](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/services/submission-service.ts#L319-L352).
-  - *Batasan:* Entri katalog disimpan di `localStorage` klien, bukan database PostgreSQL.
+**Batasan saat ini:** Data yang ditampilkan masih menggunakan data dummy atau simulasi pada sisi FE.
+
+### 2.4. Daftar Naskah
+
+- [x] `DONE` — Membuat halaman `/dashboard/submissions`.
+- [x] `DONE` — Menambahkan pencarian.
+- [x] `DONE` — Menambahkan filter dan pagination.
+- [x] `DONE` — Menyediakan penyaringan kepemilikan naskah pada sisi klien.
+
+**Batasan saat ini:** Penyaringan di sisi klien bukan pengganti validasi kepemilikan dan otorisasi di backend.
+
+### 2.5. Detail dan Review Naskah
+
+- [x] `DONE` — Membuat halaman `/dashboard/submissions/[id]`.
+- [x] `DONE` — Menyediakan UI untuk melihat detail naskah dan melakukan review.
+- [x] `DONE` — Menyediakan aksi perubahan status simulasi: `IN_REVIEW`, `APPROVED`, `ACTION_REQUIRED`, dan `REJECTED`.
+- [x] `DONE` — Menyediakan timeline audit pada UI.
+- [x] `DONE` — Menyediakan modal keputusan review.
+- [x] `DONE` — Menyediakan simulasi proses auto-publish.
+
+**Batasan saat ini:** Perubahan status, timeline audit, dan auto-publish belum boleh dianggap sebagai proses backend yang benar-benar berjalan.
+
+### 2.6. Formulir Pengajuan Naskah
+
+- [x] `DONE` — Membuat halaman `/dashboard/submissions/new`.
+- [x] `DONE` — Menyediakan field formulir dinamis.
+- [x] `DONE` — Menambahkan validasi sisi klien.
+- [x] `DONE` — Menyediakan simulasi unggah berkas.
+- [x] `DONE` — Menyediakan aksi simpan draft dan submit.
+
+**Batasan saat ini:** Penyimpanan dan unggah berkas belum terhubung ke API serta penyimpanan berkas sebenarnya.
+
+### 2.7. Katalog
+
+- [x] `DONE` — Membuat halaman `/dashboard/katalog`.
+- [x] `DONE` — Menyediakan kartu katalog dan pencarian.
+- [x] `DONE` — Menyediakan simulasi publikasi otomatis ke `localStorage`.
+
+**Batasan saat ini:** Katalog belum mengambil data dari sumber backend yang sebenarnya.
 
 ---
 
-## 3. Pekerjaan FE yang Masih Tersisa
+## 3. Frontend Integration Preparation
 
-Tugas frontend berikut merupakan pekerjaan FE nyata yang perlu dikerjakan pada tahap berikutnya:
+Bagian ini mencatat persiapan FE untuk integrasi. **Persiapan integrasi berbeda dari integrasi API yang sudah berjalan.**
 
-- [ ] **FE-01: Integrasi Client SDK Better Auth pada Form Login**
-  - *Deskripsi:* Menghubungkan form login di `LoginContainer.tsx` dengan Better Auth client (`signIn.email({ email, password })`).
-  - *Alasan:* Login saat ini baru berupa input visual dan navigasi via tombol mock role.
-  - *File terdampak:* [apps/web/features/auth/containers/LoginContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/auth/containers/LoginContainer.tsx), [apps/web/contexts/auth-context.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/contexts/auth-context.tsx).
-  - *Prioritas:* **High**.
-  - *Kriteria penyelesaian:* Pengguna dapat login menggunakan email dan password, token/cookie sesi tersimpan, dan diarahkan ke dashboard sesuai role yang diterima dari server.
+- [x] `DONE` — Menyediakan file `api-client.ts`.
+- [x] `DONE` — Menyediakan `.env.example`.
+- [x] `DONE` — Menyediakan tipe data untuk kebutuhan FE.
+- [x] `DONE` — Menandai titik integrasi menggunakan komentar `// Disini:`.
+- [x] `DONE` — Menandai penggunaan data dummy menggunakan komentar `// Data Dummy:`.
+- [ ] `VERIFY` — Memastikan semua titik integrasi dan data dummy yang tercatat masih sesuai dengan implementasi kode terbaru.
+- [ ] `VERIFY` — Memastikan tipe data FE sesuai dengan kontrak API final.
+- [ ] `BLOCKED` — Menghubungkan service FE ke endpoint aktual setelah kontrak dan endpoint BE tersedia.
+- [ ] `BLOCKED` — Menyesuaikan penanganan respons dan error dengan format aktual dari backend.
 
-- [ ] **FE-02: Migrasi Service Pengajuan Naskah dari LocalStorage ke HTTP API**
-  - *Deskripsi:* Mengganti fungsi mock di `submissionService` (`getSubmissions`, `getSubmissionById`, `createSubmission`, `updateSubmissionStatus`, `resubmitSubmission`) menjadi pemanggilan `apiClient` asinkron.
-  - *Alasan:* Data mutasi saat ini masih tersimpan pada `localStorage` browser.
-  - *File terdampak:* [apps/web/services/submission-service.ts](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/services/submission-service.ts).
-  - *Prioritas:* **High**.
-  - *Kriteria penyelesaian:* Naskah yang dibuat atau diperbarui tersimpan di database backend dan direfleksikan saat halaman dibuka di perangkat/browser berbeda.
+### Catatan konfigurasi
 
-- [ ] **FE-03: Integrasi Unggah File Fisik (Multipart Form Data)**
-  - *Deskripsi:* Mengubah simulasi upload `handleSimulateUpload` di form naskah baru dan form revisi agar mengirim `File` aktual menggunakan `FormData` ke endpoint upload.
-  - *Alasan:* Berkas manuskrip saat ini hanya menghasilkan URL mock (`https://storage.sastraserkap.id/mock/...`).
-  - *File terdampak:* [apps/web/features/submissions/containers/NewSubmissionContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/containers/NewSubmissionContainer.tsx), [apps/web/features/submissions/containers/SubmissionDetailContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/submissions/containers/SubmissionDetailContainer.tsx).
-  - *Prioritas:* **High**.
-  - *Kriteria penyelesaian:* File PDF/DOCX yang diunggah menerima URL penyimpanan valid dari server storage dan dapat diunduh kembali.
+Contoh variabel lingkungan yang tersedia:
 
-- [ ] **FE-04: Implementasi UI Dialog Notifikasi In-App Riil**
-  - *Deskripsi:* Menghadirkan popover/drawer daftar notifikasi pada ikon lonceng header yang terhubung ke service notifikasi.
-  - *Alasan:* Mock notifikasi sudah ada di data dummy tetapi belum ada komponen popover visual untuk membacanya di header.
-  - *File terdampak:* [apps/web/components/layout/navbar.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/components/layout/navbar.tsx).
-  - *Prioritas:* **Medium**.
-  - *Kriteria penyelesaian:* Klik lonceng menampilkan daftar notifikasi yang belum dibaca dan aksi tandai telah dibaca.
+`NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1`
 
-- [ ] **FE-05: Penonaktifan Persona Switcher pada Mode Produksi**
-  - *Deskripsi:* Menyembunyikan toggle persona role di Navbar dan tombol mock role di login saat `process.env.NODE_ENV === 'production'` atau saat sesi autentikasi Better Auth aktif.
-  - *Alasan:* Fitur persona switcher hanya ditujukan untuk pengujian antarmuka selama fase pengembangan.
-  - *File terdampak:* [apps/web/components/layout/navbar.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/components/layout/navbar.tsx), [apps/web/features/auth/containers/LoginContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/auth/containers/LoginContainer.tsx).
-  - *Prioritas:* **Low**.
-  - *Kriteria penyelesaian:* Kontrol pengujian tidak terlihat oleh pengguna umum di lingkungan produksi.
+Nilai tersebut merupakan konfigurasi contoh dan perlu disesuaikan dengan alamat server serta base path API yang disepakati.
 
 ---
 
-## 4. Persiapan Integrasi Backend
+## 4. Remaining FE Tasks
 
-Berikut audit kesiapan integrasi di sisi frontend:
+| ID | Tugas | Status | Catatan |
+|---|---|---|---|
+| FE-01 | Integrasi login FE dengan Better Auth | `BLOCKED` | Menunggu konfigurasi dan mekanisme autentikasi yang disepakati dengan BE. |
+| FE-02 | Mengubah submission service dari `localStorage` menjadi pemanggilan API asinkron | `BLOCKED` | Menunggu kontrak endpoint dan struktur respons final. |
+| FE-03 | Mengganti simulasi unggah berkas dengan integrasi upload sebenarnya | `BLOCKED` | Menunggu endpoint upload, format payload, dan aturan validasi berkas. |
+| FE-04 | Membuat dialog atau popover notifikasi dalam aplikasi | `BACKLOG` | Pekerjaan UI FE; implementasi dapat dilakukan tanpa menunggu endpoint notifikasi. |
+| FE-05 | Menonaktifkan persona switcher pada production build | `BACKLOG` | Memastikan kontrol khusus pengujian tidak tersedia sebagai fitur pengguna produksi. |
 
-- [x] **HTTP Client Helper Terpusat:** Telah dibuat modul [apps/web/lib/api-client.ts](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/lib/api-client.ts) dengan dukungan `fetch` terstandarisasi, penanganan token Bearer/cookie, dan kelas error `ApiError`.
-- [x] **Environment Variable Template:** Telah disediakan file [apps/web/.env.example](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/.env.example) yang mengonfigurasikan `NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1`.
-- [x] **Definisi Tipe TypeScript Selaras Kontrak:** Seluruh interface pada [apps/web/types/index.ts](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/types/index.ts) (`Submission`, `SubmissionStatus`, `SubmissionType`, `SastraDetail`, `PuisiDetail`, `CatalogEntry`, `NotificationItem`, dll.) telah disinkronkan dengan [docs/api-contract.md](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/docs/api-contract.md).
-- [x] **Penanda Komentar Integrasi `// Disini:`:** Telah ditambahkan 26 penanda `// Disini:` pada lokasi service, auth, form, dan container untuk memetakan titik sambung API.
-- [x] **Penanda Komentar Data Dummy `// Data Dummy:`:** Telah ditambahkan 23 penanda `// Data Dummy:` pada dataset tiruan dan mutasi localStorage.
-- [ ] **Penyambungan Pemanggilan Fetch Asli ke Endpoint BE:** Belum terhubung karena menunggu server backend aktif.
-- [ ] **Penanganan Error Respons Spesifik dari Server:** Perlu disesuaikan saat format respons error validasi form dari BE telah dikonfirmasi.
+### FE-01 — Integrasi Login
 
----
+- [ ] Memastikan pola login yang digunakan sesuai konfigurasi Better Auth aktual.
+- [ ] Menyiapkan pemanggilan client autentikasi berdasarkan dokumentasi dan kontrak yang disepakati.
+- [ ] Menangani status loading, error login, dan kondisi sesi pada UI.
+- [ ] Menguji redirect setelah login berhasil.
+- [ ] Memastikan FE tidak menganggap persona switcher sebagai autentikasi sesungguhnya.
 
-## 5. Dependency yang Menunggu Backend
+**Dependensi BE:** konfigurasi Better Auth, mekanisme sesi, dan integrasi autentikasi yang tersedia pada lingkungan pengembangan.
 
-Checklist ini mencatat kebutuhan yang memerlukan implementasi dari developer backend sebelum FE dapat menyelesaikan integrasi:
+### FE-02 — Integrasi Data Naskah
 
-- [ ] **BE-01: Server Autentikasi Better Auth**
-  - Konfirmasi mekanisme login email dan password via Better Auth.
-  - Penyediaan endpoint verifikasi sesi `GET /auth/me`.
-  - Penegakan kebijakan registrasi: akun hanya dapat didaftarkan oleh Admin terotorisasi (bukan registrasi publik terbuka).
-- [ ] **BE-02: Endpoint Submissions CRUD & Filter**
-  - Endpoint `GET /submissions` dengan query parameter `status`, `type`, `search`, `page`, `limit`.
-  - Penegakan server-side RBAC & ownership: Penulis hanya menerima naskah miliknya; Admin menerima seluruh naskah.
-  - Endpoint `POST /submissions` (pembuatan naskah baru atau draf).
-  - Endpoint `GET /submissions/:id` (detail naskah dengan validasi kepemilikan).
-- [ ] **BE-03: Endpoint Status Kurasi & Audit Log**
-  - Endpoint `PATCH /submissions/:id/status` (perubahan status oleh editor ke `IN_REVIEW`, `APPROVED`, `ACTION_REQUIRED`, `REJECTED`).
-  - Pembuatan otomatis baris riwayat pada tabel `SubmissionStatusHistory`.
-  - Auto-publish server: naskah yang berstatus `APPROVED` otomatis dibuatkan record di tabel `CatalogEntry`.
-  - Endpoint `POST /submissions/:id/resubmit` untuk penulis mengunggah revisi pada naskah `ACTION_REQUIRED`.
-- [ ] **BE-04: Endpoint Object Storage File Upload**
-  - Endpoint `POST /files/upload` (`multipart/form-data`) untuk menerima unggahan dokumen manuskrip (PDF, DOCX) dan mengembalikan URL file yang dapat diakses.
-- [ ] **BE-05: Endpoint Katalog Publik**
-  - Endpoint `GET /catalog` dan `GET /catalog/:slug` untuk menampilkan karya terbit.
-  - Endpoint `PATCH /catalog/:id` bagi Admin untuk memperbarui slug atau cover.
-- [ ] **BE-06: Endpoint Notifikasi In-App**
-  - Endpoint `GET /notifications` dan `PATCH /notifications/:id/read`.
+- [ ] Mengubah pemanggilan data dummy menjadi service API asinkron.
+- [ ] Menangani loading, empty state, error, dan keberhasilan pengambilan data.
+- [ ] Menyesuaikan pencarian, filter, dan pagination dengan dukungan endpoint aktual.
+- [ ] Menyesuaikan tampilan detail dan review dengan respons API final.
 
----
+**Dependensi BE:** endpoint naskah, skema request/response, aturan akses data, serta mekanisme perubahan status.
 
-## 6. Temuan Audit dan Keputusan
+### FE-03 — Unggah Berkas
 
-1. **Penyesuaian Kebutuhan Autentikasi:**
-   - *Temuan Sebelumnya:* Laporan audit awal sempat berasumsi penggunaan `/auth/magic-link`.
-   - *Keputusan & Koreksi:* Ditegaskan bahwa sistem menggunakan autentikasi email melalui Better Auth sesuai kesepakatan tim. Asumsi endpoint magic link telah dihapus sepenuhnya dari dokumentasi.
-   - *Tindakan FE:* Form login pada [LoginContainer.tsx](file:///d:/Afaizyr/13.%20Project/penerbitan-sastraserkap/apps/web/features/auth/containers/LoginContainer.tsx) telah disesuaikan dengan input bertipe `email` berlabel `EMAIL REDAKSI` dan input `password` berlabel `SANDI`, siap disambungkan ke client Better Auth (`signIn.email`).
-   - *Kebijakan Registrasi:* Pendaftaran akun bukan registrasi publik terbuka, melainkan kebutuhan akun yang hanya dapat dibuat oleh Admin terotorisasi. Perlindungan otorisasi ini berada di sisi backend.
-2. **Klarifikasi Batasan Simulasi vs Produksi:**
-   - Seluruh mutasi naskah (tambah, kurasi, revisi, auto-publish) saat ini disimpan di `localStorage` peramban. Ini adalah mekanisme simulasi UI mandiri, bukan klaim integrasi database.
-   - Simulasi upload berkas membaca nama dan ukuran file di memori browser, belum mengirim data binary ke Object Storage.
-3. **Integritas Visual Terjaga:**
-   - Tidak ada perubahan visual atau perombakan tema. Identitas editorial Sastra Serkap (Pitch black `#0a0a0a`, surface `#111111`, accent `#ccff00`, serif Playfair Display) tetap terjaga 100%.
+- [ ] Menghubungkan komponen unggah dengan endpoint yang disepakati.
+- [ ] Menyesuaikan format request, termasuk `multipart/form-data` jika memang digunakan.
+- [ ] Menangani progres, kegagalan, dan hasil unggah.
+- [ ] Memastikan batas ukuran dan tipe berkas mengikuti aturan sistem.
+
+**Dependensi BE:** endpoint upload, validasi berkas, dan mekanisme penyimpanan.
+
+### FE-04 — Notifikasi UI
+
+- [ ] Membuat dialog atau popover notifikasi.
+- [ ] Menyediakan kondisi kosong dan tampilan daftar notifikasi.
+- [ ] Menyiapkan struktur service agar dapat dihubungkan ke API apabila endpoint tersedia.
+
+**Catatan:** UI notifikasi dapat dikerjakan sebagai pekerjaan FE tersendiri. Pengambilan notifikasi aktual tetap menunggu kontrak backend.
+
+### FE-05 — Persona Switcher
+
+- [ ] Memastikan persona switcher hanya digunakan untuk kebutuhan pengembangan atau pengujian.
+- [ ] Menonaktifkan atau menghilangkannya pada lingkungan produksi sesuai pola konfigurasi proyek.
+- [ ] Memastikan akses halaman tidak bergantung pada persona switcher.
 
 ---
 
-## 7. Hasil Verifikasi
+## 5. Backend Dependencies — Di Luar Scope Implementasi FE
 
-Pemeriksaan aktual yang dijalankan pada repositori:
+Daftar berikut merupakan dependensi dan koordinasi yang perlu dibahas dengan PM dan BE, bukan daftar pekerjaan implementasi backend yang menjadi tanggung jawab FE.
 
-| No. | Pemeriksaan | Perintah Eksekusi | Hasil Aktual | Tanggal & Waktu | Keterangan |
-|:---:|---|---|---|:---:|---|
-| 1 | **TypeScript Typecheck** | `pnpm --filter web check-types` | **LULUS (Exit 0)** | 29 Okt 2026 | `tsc --noEmit` bersih, 0 type error. |
-| 2 | **ESLint Check** | `pnpm --filter web lint` | **LULUS (Exit 0)** | 29 Okt 2026 | `next lint --max-warnings 0` bersih, 0 warning/error. |
-| 3 | **Production Build** | `pnpm --filter web build` | **LULUS (Exit 0)** | 29 Okt 2026 | 10 rute Next.js App Router terkompilasi optimal (Total shared JS: 101 kB). |
-| 4 | **Verifikasi Server Dev** | Port `3001` via `pnpm --filter web dev` | **LULUS (200 OK)** | 29 Okt 2026 | Server berjalan tanpa error `EADDRINUSE`. |
-| 5 | **Verifikasi HTTP `/login`** | `Invoke-WebRequest -Uri "http://localhost:3001/login"` | **200 OK** | 29 Okt 2026 | Halaman login menyajikan form input email dan sandi. |
-| 6 | **Verifikasi HTTP `/dashboard`** | `Invoke-WebRequest -Uri "http://localhost:3001/dashboard"` | **200 OK** | 29 Okt 2026 | Dashboard merespons dan merender ringkasan metrik. |
-| 7 | **Verifikasi Visual Browser** | Headless Browser Subagent | **LULUS** | 29 Okt 2026 | Desain kartu login terpusat, tabel responsif, palet dark neo-brutalist terverifikasi presisi. |
-| 8 | **Verifikasi Titik Integrasi** | Grep `Disini` & `Data Dummy` | **LULUS** | 29 Okt 2026 | Ditemukan 26 penanda `Disini` dan 23 penanda `Data Dummy` pada seluruh berkas kunci. |
+- [ ] `BLOCKED` — Ketersediaan konfigurasi Better Auth dan mekanisme sesi.
+- [ ] `BLOCKED` — Keputusan kebijakan registrasi yang hanya diizinkan untuk Admin, dengan penegakan otorisasi di backend.
+- [ ] `BLOCKED` — Kontrak endpoint untuk daftar, detail, pembuatan, dan perubahan naskah.
+- [ ] `BLOCKED` — Kontrak perubahan status, timeline audit, dan auto-publish.
+- [ ] `BLOCKED` — Kontrak upload dan penyimpanan berkas.
+- [ ] `BLOCKED` — Kontrak data katalog.
+- [ ] `BLOCKED` — Kontrak pengambilan notifikasi jika fitur tersebut menggunakan backend.
+- [ ] `BLOCKED` — Format respons error, aturan akses, dan skema respons final.
+
+**Batas tanggung jawab:** FE menyiapkan client, service, tipe data, dan UI integrasi. Implementasi endpoint, validasi server, autentikasi, otorisasi, database, serta penyimpanan merupakan tanggung jawab BE.
+
+Kebijakan registrasi Admin-only tidak boleh hanya mengandalkan penyembunyian tombol atau validasi pada FE.
 
 ---
 
-## 8. Ringkasan Progres untuk Project Manager
+## 6. Aturan Data dan Integrasi
 
-Bagian ini dapat langsung digunakan sebagai bahan laporan lisan maupun tertulis saat rapat evaluasi dengan Project Manager:
+- Data pada `localStorage`, mock service, dan simulasi interaksi harus diperlakukan sebagai data dummy.
+- Komentar `// Data Dummy:` menunjukkan bagian yang masih menggunakan simulasi atau data lokal.
+- Komentar `// Disini:` menunjukkan titik yang perlu diperiksa saat integrasi.
+- Komentar tersebut merupakan penanda kerja, bukan bukti bahwa integrasi telah selesai.
+- Sebelum menghapus data dummy, pastikan endpoint dan kontrak API terkait telah tersedia.
+- Pertahankan desain, struktur halaman, dan interaksi UI yang sudah ada saat mengganti sumber data.
+- Hindari refactor besar yang tidak diperlukan untuk integrasi.
+- Jangan membuat atau mengubah implementasi backend sebagai bagian dari pekerjaan FE.
 
-### A. Progres Nyata yang Sudah Selesai (FE)
-- **Komponen Visual & Layout (100% Selesai):** Seluruh halaman utama—Login, Dashboard Metrik, Daftar Naskah, Detail & Review Naskah, Formulir Pengajuan Sastra & Puisi, serta Katalog Terbit—sudah selesai dan sesuai dengan desain editorial Sastra Serkap.
-- **Interaksi Frontend (100% Selesai):** Pengguna sudah bisa melakukan pencarian naskah, filtering kategori/status, paginasi, membuka detail, mensimulasikan alur kurasi editor (setuju, revisi, tolak), mengajukan naskah baru, hingga mengunggah draf revisi.
-- **Persiapan Integrasi (100% Selesai):** Helper HTTP client, konfigurasi base URL environment variable, dan keselarasan tipe data TypeScript dengan `docs/api-contract.md` sudah disiapkan.
+---
 
-### B. Status Data & Batasan Saat Ini
-- Frontend saat ini beroperasi menggunakan **Mode Simulasi Data Lokal** (`localStorage` dan data dummy).
-- Fitur auto-publish dan upload file yang berjalan saat ini adalah simulasi di sisi peramban untuk kebutuhan verifikasi alur antarmuka.
+## 7. Verification Checklist
 
-### C. Pekerjaan FE yang Masih Menunggu Kesiapan Backend
-- Menyambungkan form login dengan client Better Auth saat endpoint login email backend aktif.
-- Mengalihkan pemanggilan data di `submissionService` dari `localStorage` ke API backend riil.
-- Mengirimkan berkas manuskrip fisik ke endpoint Object Storage S3 saat endpoint `/files/upload` tersedia.
+Dokumen audit sebelumnya mencatat hasil berikut pada 29 Oktober 2026. Hasil ini merupakan catatan dari audit tersebut dan perlu dijalankan kembali jika ada perubahan kode setelah tanggal tersebut.
 
-### D. Estimasi Progres Terukur
-- **Implementasi UI & Desain:** **100%** (Selesai).
-- **Logika & Interaksi Frontend:** **100%** (Selesai).
-- **Persiapan Integrasi API (FE):** **100%** (Selesai).
-- **Integrasi Backend Aktual:** **0%** (Belum dimulai — menunggu endpoint dari Backend Developer).
+- [x] `DONE` — `pnpm --filter web check-types` tercatat PASS.
+- [x] `DONE` — `pnpm --filter web lint` tercatat PASS.
+- [x] `DONE` — `pnpm --filter web build` tercatat PASS.
+- [x] `DONE` — Pemeriksaan route `/login` dan `/dashboard` pada server lokal tercatat memberikan HTTP 200.
+- [x] `DONE` — Pemeriksaan visual melalui browser tercatat PASS.
+- [x] `DONE` — Pencarian penanda `// Disini:` dan `// Data Dummy:` tercatat menghasilkan 26 dan 23 kemunculan.
+
+**Catatan verifikasi:**
+- Hasil di atas tidak otomatis membuktikan semua interaksi bebas bug.
+- HTTP 200 tidak membuktikan autentikasi dan API backend sudah terintegrasi.
+- Jumlah komentar dapat berubah seiring perubahan kode.
+- Jalankan kembali pemeriksaan sebelum melaporkan status terbaru kepada PM.
+
+---
+
+## 8. Progress Summary untuk Project Manager
+
+### Sudah dikerjakan
+
+- UI utama dashboard FE dan halaman pendukung.
+- Komponen navigasi, tabel, formulir, katalog, dan review.
+- Interaksi dasar untuk pencarian, filter, pagination, validasi, dan simulasi alur naskah.
+- Struktur service dan tipe data sebagai fondasi integrasi.
+- Penandaan titik penggunaan data dummy dan titik integrasi.
+
+### Belum selesai
+
+- Login aktual melalui konfigurasi Better Auth.
+- Pengambilan dan pengubahan data naskah melalui API.
+- Upload berkas aktual.
+- Pengambilan data katalog aktual.
+- Integrasi notifikasi dengan backend jika diperlukan.
+- Pengujian end-to-end setelah lingkungan BE tersedia.
+
+### Ringkasan status
+
+| Area | Status |
+|---|---|
+| UI halaman utama FE | `DONE` berdasarkan audit sebelumnya |
+| Interaksi sisi klien | `DONE` untuk interaksi yang sudah diimplementasikan; perlu regresi test |
+| Persiapan titik integrasi | `READY` setelah hasil audit diverifikasi kembali |
+| Integrasi API aktual | `BLOCKED` oleh kontrak dan ketersediaan backend |
+| Autentikasi aktual | `BLOCKED` oleh konfigurasi integrasi Better Auth |
+| Pengujian end-to-end FE + BE | `BACKLOG` sampai lingkungan integrasi tersedia |
+
+**Tidak menggunakan persentase 100% untuk seluruh UI, interaksi, atau persiapan API**, karena angka tersebut dapat disalahartikan sebagai semua fitur sudah tervalidasi dan terintegrasi. Status di atas menjelaskan cakupan pekerjaan secara lebih spesifik.
+
+---
+
+## 9. Prioritas Berikutnya
+
+1. **Verifikasi dokumen dan kode terkini:** pastikan path, nama file, penanda integrasi, dan hasil pemeriksaan masih akurat.
+2. **Koordinasi dengan PM dan BE:** sepakati kontrak API, konfigurasi Better Auth, dan format respons.
+3. **Lanjutkan pekerjaan FE yang tidak bergantung pada BE:** UI notifikasi dan penonaktifan persona switcher di production.
+4. **Lakukan integrasi bertahap:** mulai dari autentikasi, lalu data naskah, upload, katalog, dan notifikasi.
+5. **Jalankan regresi test:** pastikan integrasi tidak mengubah desain dan interaksi UI yang sudah ada.
+
+---
+
+## 10. Catatan untuk Presentasi Progres
+
+Saat menjelaskan pekerjaan kepada PM, gunakan pemisahan berikut:
+
+- **Implemented:** fitur UI dan interaksi yang sudah dibuat.
+- **Integration-ready:** struktur service, tipe data, dan penanda yang telah disiapkan untuk integrasi.
+- **Pending dependency:** pekerjaan yang menunggu endpoint, kontrak API, atau konfigurasi BE.
+- **Verified:** pekerjaan yang telah diuji dengan hasil pemeriksaan yang dapat ditunjukkan.
+
+Pemisahan ini membantu menunjukkan progres FE secara akurat tanpa menyamakan UI berbasis dummy dengan fitur yang sudah terhubung ke backend.
