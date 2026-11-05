@@ -9,7 +9,7 @@ import {
   Shield,
   User as UserIcon,
   X,
-  ExternalLink,
+  LogOut,
 } from "@repo/ui/icons";
 import { Badge } from "@repo/ui/badge";
 import { submissionService } from "../../services/submission-service";
@@ -22,12 +22,12 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { activeRole } = useAuth();
+  const { activeRole, logout } = useAuth();
 
   const navItems = activeRole === "ADMIN" ? ADMIN_NAV_ITEMS : WRITER_NAV_ITEMS;
 
   const handleResetData = () => {
-    if (confirm("Reset seluruh data mock kembali ke kondisi awal?")) {
+    if (confirm("Reset seluruh data simulasi kembali ke kondisi awal?")) {
       submissionService.resetToInitialMock();
       window.location.reload();
     }
@@ -45,8 +45,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col border-r-2 border-[#262626] bg-[#0d0d0d] text-[#f4f4f0] transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+        className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col border-r-2 border-[#262626] bg-[#0d0d0d] text-[#f4f4f0] transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
         {/* Brand Header — Iconic Serkap Style */}
         <div className="flex h-20 items-center justify-between border-b-2 border-[#262626] px-6 bg-[#0a0a0a]">
@@ -80,11 +81,11 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <UserIcon className="h-4 w-4 text-[#ccff00]" />
               )}
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#888888]">
-                Mode Kerja
+                Peran Akses
               </span>
             </div>
             <Badge variant={activeRole === "ADMIN" ? "default" : "secondary"}>
-              {activeRole === "ADMIN" ? "Admin Editor" : "Penulis (User)"}
+              {activeRole === "ADMIN" ? "Editor Redaksi" : "Penulis (User)"}
             </Badge>
           </div>
         </div>
@@ -102,14 +103,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`group flex items-center gap-3 rounded-xs border-2 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all ${isActive
-                  ? "border-[#ccff00] bg-[#ccff00] text-[#0a0a0a] shadow-[3px_3px_0px_#ffffff] -translate-y-0.5"
-                  : "border-transparent text-[#a0a0a0] hover:border-[#333333] hover:bg-[#161616] hover:text-white"
-                  }`}
+                className={`group flex items-center gap-3 rounded-xs border-2 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all ${
+                  isActive
+                    ? "border-[#ccff00] bg-[#ccff00] text-[#0a0a0a] shadow-[3px_3px_0px_#ffffff] -translate-y-0.5"
+                    : "border-transparent text-[#a0a0a0] hover:border-[#333333] hover:bg-[#161616] hover:text-white"
+                }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-110 ${isActive ? "text-[#0a0a0a]" : "text-[#777777] group-hover:text-[#ccff00]"
-                    }`}
+                  className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-110 ${
+                    isActive ? "text-[#0a0a0a]" : "text-[#777777] group-hover:text-[#ccff00]"
+                  }`}
                 />
                 <span>{item.title}</span>
               </Link>
@@ -119,35 +122,26 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Bottom Panel */}
         <div className="border-t-2 border-[#262626] p-4 space-y-3 bg-[#0a0a0a]">
-          <div className="rounded-xs border-2 border-[#2b2b2b] bg-[#141414] p-3 shadow-[2px_2px_0px_rgba(0,0,0,0.8)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#888888]">
-                Status:
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#ccff00]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#ccff00]" />
-                Aktif (Offline)
-              </span>
-            </div>
-          </div>
-
           <div className="flex gap-2">
             <button
               onClick={handleResetData}
               type="button"
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#999999] transition-all hover:border-[#ccff00] hover:text-[#ccff00]"
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#999999] transition-all hover:border-[#ccff00] hover:text-[#ccff00]"
+              title="Reset data naskah lokal"
             >
               <RotateCcw className="h-3 w-3" />
               Reset Data
             </button>
 
-            <Link
-              href="/login"
-              className="flex items-center justify-center rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#999999] transition-all hover:border-[#ccff00] hover:text-[#ccff00]"
-              title="Lihat Referensi Login Statis"
+            <button
+              onClick={logout}
+              type="button"
+              className="flex items-center justify-center gap-1.5 rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#ff5555] transition-all hover:border-[#ff5555] hover:text-[#ff7777]"
+              title="Keluar dari sesi ini"
             >
-              <ExternalLink className="h-3 w-3" />
-            </Link>
+              <LogOut className="h-3 w-3" />
+              Keluar
+            </button>
           </div>
         </div>
       </aside>

@@ -14,7 +14,9 @@ export function DashboardContainer() {
   const [recentSubmissions, setRecentSubmissions] = useState<Submission[]>([]);
 
   useEffect(() => {
-    // Data Dummy: Menghitung ringkasan statistik dan naskah terkini dari service mock lokal
+    if (!currentUser) return;
+
+    // Menghitung ringkasan statistik dan naskah terkini dari service
     // Disini: Hubungkan pemanggilan ini dengan endpoint analitik/statistik backend dan GET /submissions?limit=5
     const dataStats = submissionService.getStats(activeRole, currentUser.id);
     setStats(dataStats);
@@ -25,9 +27,15 @@ export function DashboardContainer() {
       limit: 5,
     });
     setRecentSubmissions(list.data);
-  }, [activeRole, currentUser.id]);
+  }, [activeRole, currentUser]);
 
-  if (!stats) return null;
+  if (!stats) {
+    return (
+      <div className="py-20 text-center text-sm text-[#888888]">
+        Memuat ringkasan dashboard...
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 font-sans">

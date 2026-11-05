@@ -15,6 +15,7 @@ import { SubmissionFilesCard } from "../components/SubmissionFilesCard";
 import { SubmissionEditorialActions } from "../components/SubmissionEditorialActions";
 import { SubmissionAuditTimeline } from "../components/SubmissionAuditTimeline";
 import { SubmissionDecisionModal } from "../components/SubmissionDecisionModal";
+import { ResendEmailNotificationCard } from "@/features/notifications/components/ResendEmailNotificationCard";
 
 export function SubmissionDetailContainer() {
   const params = useParams();
@@ -34,8 +35,8 @@ export function SubmissionDetailContainer() {
   const [actionSuccessMsg, setActionSuccessMsg] = useState("");
 
   const loadData = () => {
-    if (!submissionId) return;
-    // Data Dummy: Mengambil detail naskah dari local storage simulasi
+    if (!submissionId || !currentUser) return;
+    // Mengambil detail naskah dari submissionService
     // Disini: Hubungkan dengan endpoint GET /submissions/:id sesuai docs/api-contract.md
     const found = submissionService.getSubmissionById(
       submissionId,
@@ -48,31 +49,33 @@ export function SubmissionDetailContainer() {
 
   useEffect(() => {
     loadData();
-  }, [submissionId, activeRole, currentUser.id]);
+  }, [submissionId, activeRole, currentUser]);
 
   if (loading) {
     return (
       <div className="py-20 text-center">
-        <Clock className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />
-        <p className="mt-2 text-sm text-muted-foreground">Memuat detail naskah...</p>
+        <Clock className="mx-auto h-8 w-8 animate-spin text-[#ccff00]" />
+        <p className="mt-3 text-sm text-[#888888]">Memuat detail naskah...</p>
       </div>
     );
   }
 
   if (!submission) {
     return (
-      <div className="py-20 text-center">
-        <AlertCircle className="mx-auto h-12 w-12 text-destructive" />
-        <h2 className="mt-3 text-lg font-bold">Naskah Tidak Ditemukan</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Naskah tidak ada atau Anda tidak memiliki akses untuk melihat naskah ini.
+      <div className="py-20 text-center rounded-xs border-2 border-[#ff3333] bg-[#111111] p-8 max-w-xl mx-auto shadow-[6px_6px_0px_#ff3333]">
+        <AlertCircle className="mx-auto h-12 w-12 text-[#ff5555]" />
+        <h2 className="mt-3 text-lg font-serif italic font-bold text-white">Naskah Tidak Ditemukan</h2>
+        <p className="mt-1 text-sm text-[#aaaaaa]">
+          Naskah dengan ID <code className="text-[#ccff00] font-mono">{submissionId}</code> tidak ditemukan atau Anda tidak memiliki akses untuk membuka naskah ini.
         </p>
-        <Link href="/dashboard/submissions" className="mt-4 inline-block">
-          <Button variant="outline" size="sm" className="gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            Kembali ke Daftar Naskah
-          </Button>
-        </Link>
+        <div className="mt-6">
+          <Link href="/dashboard/submissions">
+            <Button variant="outline" size="sm" className="gap-2 text-xs border-2 border-[#333333] hover:border-[#ccff00]">
+              <ArrowLeft className="h-4 w-4" />
+              Kembali ke Daftar Naskah
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -81,9 +84,9 @@ export function SubmissionDetailContainer() {
 
   // Action handlers
   const handleStartReview = () => {
+    if (!currentUser) return;
     try {
       // Disini: Hubungkan aksi mulai review dengan endpoint PATCH /submissions/:id/status (status: IN_REVIEW)
-      // Data Dummy: Memperbarui status ke IN_REVIEW secara lokal
       const updated = submissionService.updateSubmissionStatus(
         submission.id,
         "IN_REVIEW",
@@ -101,6 +104,7 @@ export function SubmissionDetailContainer() {
   const handleConfirmDecision = (
     decision: "APPROVED" | "ACTION_REQUIRED" | "REJECTED"
   ) => {
+    if (!currentUser) return;
     if (
       (decision === "ACTION_REQUIRED" || decision === "REJECTED") &&
       !actionNote.trim()
@@ -111,8 +115,7 @@ export function SubmissionDetailContainer() {
 
     setIsSubmittingAction(true);
     try {
-      // Disini: Hubungkan keputusan editor dengan endpoint PATCH /submissions/:id/status (status: APPROVED/ACTION_REQUIRED/REJECTED)
-      // Data Dummy: Memperbarui status kurasi secara lokal
+      // Disini: Hubungkan keputusan editor dengan endpoint PATCH /submissions/:id/status
       const updated = submissionService.updateSubmissionStatus(
         submission.id,
         decision,
@@ -138,6 +141,7 @@ export function SubmissionDetailContainer() {
   };
 
   const handleResubmit = () => {
+    if (!currentUser) return;
     if (!resubmitFileName.trim()) {
       alert("Silakan pilih berkas revisi yang akan diunggah!");
       return;
@@ -150,7 +154,6 @@ export function SubmissionDetailContainer() {
     setIsSubmittingAction(true);
     try {
       // Disini: Hubungkan pengiriman revisi dengan endpoint POST /submissions/:id/resubmit sesuai docs/api-contract.md
-      // Data Dummy: Menyimpan berkas revisi dan catatan ke local storage simulasi
       const updated = submissionService.resubmitSubmission(
         submission.id,
         {
@@ -177,6 +180,7 @@ export function SubmissionDetailContainer() {
   };
 
   const handleSubmitDraft = () => {
+    if (!currentUser) return;
     const updated = submissionService.updateSubmissionStatus(
       submission.id,
       "AWAITING_REVIEW",
@@ -195,8 +199,8 @@ export function SubmissionDetailContainer() {
 
       {/* Success banner */}
       {actionSuccessMsg && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="flex items-center gap-2 rounded-xs border-2 border-[#ccff00] bg-[#ccff00]/10 p-4 text-xs font-semibold text-white shadow-[3px_3px_0px_#ccff00]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#ccff00]" />
           <span>{actionSuccessMsg}</span>
         </div>
       )}
@@ -209,7 +213,7 @@ export function SubmissionDetailContainer() {
           <SubmissionFilesCard files={submission.files} />
         </div>
 
-        {/* Right Column: Actions Panel & Status Timeline (1 col) */}
+        {/* Right Column: Actions Panel, Resend Email Notification & Status Timeline (1 col) */}
         <div className="space-y-6">
           <SubmissionEditorialActions
             submission={submission}
@@ -218,6 +222,18 @@ export function SubmissionDetailContainer() {
             onOpenModal={setActiveModal}
             onSubmitDraft={handleSubmitDraft}
           />
+
+          {/* Resend Email Notification Card */}
+          <ResendEmailNotificationCard
+            submissionId={submission.id}
+            recipientEmail={submission.authorEmail}
+            initialStatus="DELIVERED"
+            lastSentAt={submission.updatedAt || submission.createdAt}
+            notificationType="SUBMISSION_REVIEW"
+            title="Notifikasi Email Penulis"
+            description="Status pengiriman email konfirmasi dan instruksi kurasi kepada penulis."
+          />
+
           <SubmissionAuditTimeline statusHistory={submission.statusHistory} />
         </div>
       </div>

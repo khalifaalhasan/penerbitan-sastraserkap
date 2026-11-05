@@ -1,67 +1,117 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+import { useRouter } from "next/navigation";
 import type { User, Role } from "../types";
-import { MOCK_USERS } from "../lib/mock-data";
+import {
+  authService,
+  type ChangePasswordPayload,
+  type UpdateProfilePayload,
+} from "../services/auth-service";
 
 interface AuthContextType {
-  currentUser: User;
+  currentUser: User | null;
   activeRole: Role;
-  setRole: (role: Role) => void;
-  setUser: (user: User) => void;
-  allUsers: User[];
-  isMock: boolean;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (email: string, password: string) => Promise<User>;
+  logout: () => Promise<void>;
+  refreshSession: () => Promise<User | null>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<User>;
+  changePassword: (payload: ChangePasswordPayload) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const AUTH_STORAGE_KEY = "sastra_serkap_auth_user";
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Data Dummy: Persona pengguna awal untuk pengujian visual UI (Ahmad Fikri - Admin, Khalifa Al-Hasan - Penulis)
-  // Disini: Hubungkan inisialisasi user dengan session check Better Auth dan GET /auth/me
-  const [currentUser, setCurrentUser] = useState<User>(() => MOCK_USERS[0]!);
-  const [mounted, setMounted] = useState(false);
+  const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    setMounted(true);
+  // Inisialisasi: Periksa session aktif via Better Auth cookie saat aplikasi dimuat
+  const checkSession = useCallback(async () => {
+    setIsLoading(true);
     try {
-      const stored = window.localStorage.getItem(AUTH_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as User;
-        const exists = MOCK_USERS.find((u) => u.id === parsed.id);
-        if (exists) {
-          setCurrentUser(exists);
-        }
-      }
+      const user = await authService.getSession();
+      setCurrentUser(user);
+      return user;
     } catch {
-      // ignore
+      setCurrentUser(null);
+      return null;
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
-  const handleSetUser = (user: User) => {
-    setCurrentUser(user);
+  useEffect(() => {
+    checkSession();
+  }, [checkSession]);
+
+  /**
+   * Login via Better Auth email dan password
+   */
+  const handleLogin = async (email: string, password: string): Promise<User> => {
+    setIsLoading(true);
     try {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-    } catch {
-      // ignore
+      const user = await authService.signInEmail(email, password);
+      setCurrentUser(user);
+      return user;
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleSetRole = (role: Role) => {
-    const target = MOCK_USERS.find((u) => u.role === role) || MOCK_USERS[0]!;
-    handleSetUser(target);
+  /**
+   * Sign-out via Better Auth
+   */
+  const handleLogout = async (): Promise<void> => {
+    setIsLoading(true);
+    try {
+      await authService.signOut();
+      setCurrentUser(null);
+      router.push("/login");
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  /**
+   * Update Profile (Nama Tampilan) via Better Auth
+   */
+  const handleUpdateProfile = async (payload: UpdateProfilePayload): Promise<User> => {
+    const updated = await authService.updateProfile(payload);
+    setCurrentUser(updated);
+    return updated;
+  };
+
+  /**
+   * Ubah Kata Sandi via Better Auth
+   */
+  const handleChangePassword = async (payload: ChangePasswordPayload): Promise<void> => {
+    await authService.changePassword(payload);
+  };
+
+  const activeRole: Role = currentUser?.role ?? "USER";
+  const isAuthenticated = Boolean(currentUser);
 
   return (
     <AuthContext.Provider
       value={{
         currentUser,
-        activeRole: currentUser.role,
-        setRole: handleSetRole,
-        setUser: handleSetUser,
-        allUsers: MOCK_USERS,
-        isMock: true,
+        activeRole,
+        isAuthenticated,
+        isLoading,
+        login: handleLogin,
+        logout: handleLogout,
+        refreshSession: checkSession,
+        updateProfile: handleUpdateProfile,
+        changePassword: handleChangePassword,
       }}
     >
       {children}
