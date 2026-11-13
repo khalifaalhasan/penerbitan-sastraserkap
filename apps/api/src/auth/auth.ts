@@ -1,6 +1,7 @@
 import "dotenv/config"
 
 import { randomUUID } from "node:crypto"
+import { dash } from "@better-auth/infra"
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { admin } from "better-auth/plugins"
@@ -26,6 +27,8 @@ const trustedOrigins = (process.env.TRUSTED_ORIGINS ?? "http://localhost:3000")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean)
+
+const infraApiKey = process.env.BETTER_AUTH_API_KEY
 
 export const auth = betterAuth({
   appName: "Serkap",
@@ -74,7 +77,8 @@ export const auth = betterAuth({
       roles,
       defaultRole: "USER",
       adminRoles: ["ADMIN"]
-    })
+    }),
+    ...(infraApiKey ? [dash({ apiKey: infraApiKey })] : [])
   ]
 })
 

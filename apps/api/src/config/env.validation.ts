@@ -15,6 +15,7 @@ const envSchema = z.object({
       "BETTER_AUTH_SECRET must not use a placeholder value"
     ),
   BETTER_AUTH_URL: z.string().url().optional(),
+  BETTER_AUTH_API_KEY: z.string().min(1).optional(),
   TRUSTED_ORIGINS: z.string().optional(),
   TRUST_PROXY: z.string().optional(),
   REDIS_HOST: z.string().default("localhost"),

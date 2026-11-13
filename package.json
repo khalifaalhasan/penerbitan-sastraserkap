@@ -38,5 +38,10 @@
   "packageManager": "pnpm@9.15.1",
   "engines": {
     "node": ">=20.19"
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "@better-auth/infra@0.4.30": "patches/@better-auth__infra@0.4.30.patch"
+    }
   }
 }

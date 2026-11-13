@@ -82,14 +82,15 @@ services:
       NODE_ENV: production
       RUN_SEED: "true"
       PORT: 4000
-      BETTER_AUTH_URL: http://localhost:4000
-      TRUSTED_ORIGINS: http://localhost:3000
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4000}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-http://localhost:3000}
+      TRUST_PROXY: "true"
       DATABASE_URL: postgresql://${POSTGRES_USER:-serkap}:${POSTGRES_PASSWORD:-serkap}@postgres:5432/${POSTGRES_DB:-serkap}?schema=public
       REDIS_HOST: redis
       REDIS_PORT: 6379
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: ${S3_BUCKET:-serkap}
-      S3_PUBLIC_URL: http://localhost:9000/${S3_BUCKET:-serkap}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:9000/${S3_BUCKET:-serkap}}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-serkap}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-serkap-secret}
       MAIL_QUEUE_ENABLED: "true"
@@ -126,13 +127,13 @@ services:
       context: ./apps/frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:4000
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
     environment:
       NODE_ENV: production
       PORT: 3000
-      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
       API_URL: http://api:4000
-      FRONTEND_ORIGIN: http://localhost:3000
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
     ports:
       - "3000:3000"
     restart: unless-stopped
@@ -141,7 +142,22 @@ services:
       api:
         condition: service_healthy
 
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - web
+
 volumes:
   postgres_data:
   redis_data:
   minio_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,22 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 6dba9dd1d13507d81d2972a3827916512876b9c2..eb8bb5456c7f32b7d1300cab239d8786d64a4084 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -7967,7 +7967,7 @@ const jwtMiddleware = (options, schema, getJWT) => {
+ 			throw ctx.error("UNAUTHORIZED", { message: "Invalid API key" });
+ 		}
+ 		const remoteJWKs = await getJWKs(ctx, cacheKey, $api);
+-		const { payload } = await jwtVerify(jwsFromHeader, remoteJWKs, { maxTokenAge: "5m" }).catch((e) => {
++		const { payload } = await jwtVerify(jwsFromHeader, remoteJWKs, { maxTokenAge: "5m", clockTolerance: 60 }).catch((e) => {
+ 			ctx.context.logger.warn("[Dash] JWT verification failed:", e);
+ 			throw ctx.error("UNAUTHORIZED", { message: "Invalid API key" });
+ 		});
+@@ -8027,7 +8027,7 @@ const jwtValidateMiddleware = (options) => {
+ 			throw ctx.error("UNAUTHORIZED", { message: "Invalid API key" });
+ 		}
+ 		const remoteJWKs = await getJWKs(ctx, cacheKey, $api);
+-		const { payload } = await jwtVerify(jwsFromHeader, remoteJWKs, { maxTokenAge: "5m" }).catch((e) => {
++		const { payload } = await jwtVerify(jwsFromHeader, remoteJWKs, { maxTokenAge: "5m", clockTolerance: 60 }).catch((e) => {
+ 			ctx.context.logger.error("[Dash] JWT verification failed:", e);
+ 			throw ctx.error("UNAUTHORIZED", { message: "Invalid API key" });
+ 		});

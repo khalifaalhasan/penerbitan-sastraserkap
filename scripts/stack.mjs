@@ -12,7 +12,9 @@ import { fileURLToPath } from "node:url"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const envPath = path.join(root, "apps", "api", ".env")
 const envExamplePath = path.join(root, "apps", "api", ".env.example")
-const composeEnvArgs = ["compose", "--env-file", envPath]
+const prodComposePath = path.join(root, "docker-compose.prod.yml")
+const composeFileArgs = existsSync(prodComposePath) ? ["-f", prodComposePath] : []
+const composeEnvArgs = ["compose", ...composeFileArgs, "--env-file", envPath]
 const healthUrl = "http://127.0.0.1:4000/health"
 
 const command = process.argv[2]
