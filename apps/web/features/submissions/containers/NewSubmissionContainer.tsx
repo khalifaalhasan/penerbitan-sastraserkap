@@ -82,7 +82,7 @@ export function NewSubmissionContainer() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (isDraft: boolean) => {
+  const handleSubmit = async (isDraft: boolean) => {
     if (!currentUser) return;
 
     // If not draft, validate strictly
@@ -97,12 +97,7 @@ export function NewSubmissionContainer() {
 
     setIsSubmitting(true);
     try {
-      // Disini: Hubungkan form submission dengan endpoint POST /submissions (Sastra/Puisi) sesuai docs/api-contract.md
-      // Data Dummy: Menyimpan naskah baru ke local storage simulasi
-      const newSubmission = submissionService.createSubmission({
-        userId: currentUser.id,
-        authorName: currentUser.name,
-        authorEmail: currentUser.email,
+      const newSubmission = await submissionService.createSubmission({
         authorBio: {
           penName: penName.trim() || currentUser.name,
           bio: authorBio.trim(),
@@ -130,11 +125,16 @@ export function NewSubmissionContainer() {
               }
             : null,
         fileName: uploadedFile?.name,
+        fileUrl: uploadedFile
+          ? `https://storage.sastraserkap.id/submissions/${Date.now()}-${encodeURIComponent(uploadedFile.name)}`
+          : undefined,
       });
 
       router.push(`/dashboard/submissions/${newSubmission.id}`);
-    } catch (err: any) {
-      alert(err.message || "Gagal membuat submission.");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Gagal membuat submission.";
+      alert(message);
     } finally {
       setIsSubmitting(false);
     }

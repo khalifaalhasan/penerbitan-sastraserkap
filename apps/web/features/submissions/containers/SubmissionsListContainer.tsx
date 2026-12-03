@@ -40,25 +40,30 @@ export function SubmissionsListContainer() {
     setSelectedStatus(currentParam || "ALL");
   }, [searchParams]);
 
-  const loadData = useCallback(() => {
+  const loadData = useCallback(async () => {
     if (!currentUser) return;
 
-    // Mengambil data naskah terpaginasi dari submissionService
-    // Disini: Hubungkan fungsi ini dengan endpoint GET /submissions?status={status}&type={type}&search={search}&page={page}&limit={limit}
-    const res = submissionService.getSubmissions({
-      role: activeRole,
-      userId: currentUser.id,
-      status: selectedStatus,
-      type: selectedType,
-      search: search,
-      page: currentPage,
-      limit: 6,
-    });
-    setResult(res);
+    try {
+      const res = await submissionService.getSubmissions({
+        role: activeRole,
+        userId: currentUser.id,
+        status: selectedStatus,
+        type: selectedType,
+        search: search,
+        page: currentPage,
+        limit: 6,
+      });
+      setResult(res);
+    } catch {
+      setResult({
+        data: [],
+        meta: { total: 0, page: currentPage, limit: 6, totalPages: 1 },
+      });
+    }
   }, [activeRole, currentUser, selectedStatus, selectedType, search, currentPage]);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [loadData]);
 
   // Handler saat filter status diubah, perbarui URL query parameter secara reaktif

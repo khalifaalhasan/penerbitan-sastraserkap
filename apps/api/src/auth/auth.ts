@@ -23,7 +23,9 @@ if (secret.includes("change-me") || secret.includes("dev-only-secret")) {
   )
 }
 
-const trustedOrigins = (process.env.TRUSTED_ORIGINS ?? "http://localhost:3000")
+const trustedOrigins = (
+  process.env.TRUSTED_ORIGINS ?? "http://localhost:3001,http://localhost:3000"
+)
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean)

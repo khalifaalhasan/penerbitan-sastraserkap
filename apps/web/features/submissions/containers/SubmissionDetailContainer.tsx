@@ -34,21 +34,28 @@ export function SubmissionDetailContainer() {
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
   const [actionSuccessMsg, setActionSuccessMsg] = useState("");
 
-  const loadData = () => {
-    if (!submissionId || !currentUser) return;
-    // Mengambil detail naskah dari submissionService
-    // Disini: Hubungkan dengan endpoint GET /submissions/:id sesuai docs/api-contract.md
-    const found = submissionService.getSubmissionById(
-      submissionId,
-      activeRole,
-      currentUser.id
-    );
-    setSubmission(found);
-    setLoading(false);
-  };
-
   useEffect(() => {
-    loadData();
+    if (!submissionId || !currentUser) return;
+    let active = true;
+    setLoading(true);
+
+    submissionService
+      .getSubmissionById(submissionId)
+      .then((found) => {
+        if (!active) return;
+        setSubmission(found);
+      })
+      .catch(() => {
+        if (!active) return;
+        setSubmission(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [submissionId, activeRole, currentUser]);
 
   if (loading) {
@@ -83,25 +90,25 @@ export function SubmissionDetailContainer() {
   const meta = STATUS_MAP[submission.status];
 
   // Action handlers
-  const handleStartReview = () => {
+  const handleStartReview = async () => {
     if (!currentUser) return;
     try {
-      // Disini: Hubungkan aksi mulai review dengan endpoint PATCH /submissions/:id/status (status: IN_REVIEW)
-      const updated = submissionService.updateSubmissionStatus(
+      const updated = await submissionService.updateSubmissionStatus(
         submission.id,
         "IN_REVIEW",
-        "Editor memulai proses penelaahan naskah secara resmi.",
-        { id: currentUser.id, name: currentUser.name, role: activeRole }
+        "Editor memulai proses penelaahan naskah secara resmi."
       );
       setSubmission(updated);
       setActionSuccessMsg("Status berhasil diubah menjadi: Sedang Ditelaah.");
       setTimeout(() => setActionSuccessMsg(""), 4000);
-    } catch (err: any) {
-      alert(err.message || "Gagal memulai review.");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Gagal memulai review.";
+      alert(message);
     }
   };
 
-  const handleConfirmDecision = (
+  const handleConfirmDecision = async (
     decision: "APPROVED" | "ACTION_REQUIRED" | "REJECTED"
   ) => {
     if (!currentUser) return;
@@ -115,12 +122,10 @@ export function SubmissionDetailContainer() {
 
     setIsSubmittingAction(true);
     try {
-      // Disini: Hubungkan keputusan editor dengan endpoint PATCH /submissions/:id/status
-      const updated = submissionService.updateSubmissionStatus(
+      const updated = await submissionService.updateSubmissionStatus(
         submission.id,
         decision,
-        actionNote.trim(),
-        { id: currentUser.id, name: currentUser.name, role: activeRole }
+        actionNote.trim() || undefined
       );
       setSubmission(updated);
       setActiveModal(null);
@@ -133,14 +138,18 @@ export function SubmissionDetailContainer() {
             : "Naskah telah ditandai ditolak."
       );
       setTimeout(() => setActionSuccessMsg(""), 5000);
-    } catch (err: any) {
-      alert(err.message || "Gagal memproses keputusan editorial.");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Gagal memproses keputusan editorial.";
+      alert(message);
     } finally {
       setIsSubmittingAction(false);
     }
   };
 
-  const handleResubmit = () => {
+  const handleResubmit = async () => {
     if (!currentUser) return;
     if (!resubmitFileName.trim()) {
       alert("Silakan pilih berkas revisi yang akan diunggah!");
@@ -153,16 +162,13 @@ export function SubmissionDetailContainer() {
 
     setIsSubmittingAction(true);
     try {
-      // Disini: Hubungkan pengiriman revisi dengan endpoint POST /submissions/:id/resubmit sesuai docs/api-contract.md
-      const updated = submissionService.resubmitSubmission(
+      const updated = await submissionService.resubmitSubmission(
         submission.id,
         {
           fileName: resubmitFileName,
-          fileUrl: `https://storage.sastraserkap.id/submissions/revisi-${Date.now()}-${resubmitFileName}`,
-          fileSize: "2.3 MB",
+          fileUrl: `https://storage.sastraserkap.id/submissions/revisi-${Date.now()}-${encodeURIComponent(resubmitFileName)}`,
         },
-        actionNote.trim(),
-        { id: currentUser.id, name: currentUser.name }
+        actionNote.trim()
       );
       setSubmission(updated);
       setActiveModal(null);
@@ -172,24 +178,29 @@ export function SubmissionDetailContainer() {
         "Revisi berhasil diunggah! Status kini menjadi: Revisi Terkirim."
       );
       setTimeout(() => setActionSuccessMsg(""), 5000);
-    } catch (err: any) {
-      alert(err.message || "Gagal mengunggah naskah revisi.");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Gagal mengunggah naskah revisi.";
+      alert(message);
     } finally {
       setIsSubmittingAction(false);
     }
   };
 
-  const handleSubmitDraft = () => {
+  const handleSubmitDraft = async () => {
     if (!currentUser) return;
-    const updated = submissionService.updateSubmissionStatus(
-      submission.id,
-      "AWAITING_REVIEW",
-      "Penulis mengajukan naskah draf ke antrean review.",
-      { id: currentUser.id, name: currentUser.name, role: activeRole }
-    );
-    setSubmission(updated);
-    setActionSuccessMsg("Naskah berhasil diajukan untuk review editorial!");
-    setTimeout(() => setActionSuccessMsg(""), 4000);
+    try {
+      const updated = await submissionService.updateDraft(submission.id, {
+        isDraft: false,
+      });
+      setSubmission(updated);
+      setActionSuccessMsg("Naskah berhasil diajukan untuk review editorial!");
+      setTimeout(() => setActionSuccessMsg(""), 4000);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Gagal mengajukan draf naskah.";
+      alert(message);
+    }
   };
 
   return (

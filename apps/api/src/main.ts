@@ -19,7 +19,8 @@ async function bootstrap() {
 
   const config = app.get(ConfigService)
   const trustedOrigins = (
-    config.get<string>("TRUSTED_ORIGINS") ?? "http://localhost:3000"
+    config.get<string>("TRUSTED_ORIGINS") ??
+    "http://localhost:3001,http://localhost:3000"
   )
     .split(",")
     .map((origin) => origin.trim())

@@ -5,14 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "../../contexts/auth-context";
 import {
-  RotateCcw,
   Shield,
   User as UserIcon,
   X,
   LogOut,
 } from "@repo/ui/icons";
 import { Badge } from "@repo/ui/badge";
-import { submissionService } from "../../services/submission-service";
 import { ADMIN_NAV_ITEMS, WRITER_NAV_ITEMS } from "../../constants/navigation.constants";
 
 interface SidebarProps {
@@ -25,13 +23,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { activeRole, logout } = useAuth();
 
   const navItems = activeRole === "ADMIN" ? ADMIN_NAV_ITEMS : WRITER_NAV_ITEMS;
-
-  const handleResetData = () => {
-    if (confirm("Reset seluruh data simulasi kembali ke kondisi awal?")) {
-      submissionService.resetToInitialMock();
-      window.location.reload();
-    }
-  };
 
   return (
     <>
@@ -124,19 +115,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="border-t-2 border-[#262626] p-4 space-y-3 bg-[#0a0a0a]">
           <div className="flex gap-2">
             <button
-              onClick={handleResetData}
-              type="button"
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#999999] transition-all hover:border-[#ccff00] hover:text-[#ccff00]"
-              title="Reset data naskah lokal"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Reset Data
-            </button>
-
-            <button
               onClick={logout}
               type="button"
-              className="flex items-center justify-center gap-1.5 rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#ff5555] transition-all hover:border-[#ff5555] hover:text-[#ff7777]"
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#ff5555] transition-all hover:border-[#ff5555] hover:text-[#ff7777]"
               title="Keluar dari sesi ini"
             >
               <LogOut className="h-3 w-3" />

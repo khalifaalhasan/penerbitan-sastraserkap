@@ -15,18 +15,39 @@ export function DashboardContainer() {
 
   useEffect(() => {
     if (!currentUser) return;
+    let active = true;
 
-    // Menghitung ringkasan statistik dan naskah terkini dari service
-    // Disini: Hubungkan pemanggilan ini dengan endpoint analitik/statistik backend dan GET /submissions?limit=5
-    const dataStats = submissionService.getStats(activeRole, currentUser.id);
-    setStats(dataStats);
+    Promise.all([
+      submissionService.getStats(),
+      submissionService.getSubmissions({
+        role: activeRole,
+        userId: currentUser.id,
+        limit: 5,
+      }),
+    ])
+      .then(([dataStats, list]) => {
+        if (!active) return;
+        setStats(dataStats);
+        setRecentSubmissions(list.data);
+      })
+      .catch(() => {
+        if (!active) return;
+        setStats({
+          total: 0,
+          awaitingReview: 0,
+          inReview: 0,
+          actionRequired: 0,
+          resubmitted: 0,
+          approved: 0,
+          rejected: 0,
+          draft: 0,
+        });
+        setRecentSubmissions([]);
+      });
 
-    const list = submissionService.getSubmissions({
-      role: activeRole,
-      userId: currentUser.id,
-      limit: 5,
-    });
-    setRecentSubmissions(list.data);
+    return () => {
+      active = false;
+    };
   }, [activeRole, currentUser]);
 
   if (!stats) {
