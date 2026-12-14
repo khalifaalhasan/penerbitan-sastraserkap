@@ -5,13 +5,17 @@
  * Sesuai referensi: docs/api-contract.md
  */
 
-// Disini: Konfigurasi base URL diarahkan ke environment variable NEXT_PUBLIC_API_URL
+// Base URL diarahkan ke environment variable NEXT_PUBLIC_API_URL, default ke port 4000 (NestJS Backend)
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
 
 export interface ApiErrorResponse {
-  message: string;
-  code?: string;
+  statusCode?: number;
+  error?: string;
+  message?: string | string[];
+  path?: string;
+  timestamp?: string;
+  requestId?: string;
   errors?: Record<string, string[]>;
 }
 
@@ -28,7 +32,7 @@ export class ApiError extends Error {
 }
 
 /**
- * Disini: Helper fetch utama dengan penanganan token Better Auth dan serialisasi JSON.
+ * Helper fetch utama dengan penanganan credentials cookie Better Auth dan serialisasi JSON.
  */
 export async function apiClient<T>(
   endpoint: string,
@@ -37,17 +41,16 @@ export async function apiClient<T>(
   const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
   const url = `${API_BASE_URL}${cleanEndpoint}`;
 
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    Accept: "application/json",
     ...(options.headers as Record<string, string>),
   };
 
-  // Disini: Tambahkan Authorization token jika disimpan di client storage / Better Auth token
-  if (typeof window !== "undefined") {
-    const token = window.localStorage.getItem("sastra_serkap_token");
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
+  // Hanya set Content-Type JSON jika bukan FormData
+  if (!isFormData && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
   }
 
   const response = await fetch(url, {
@@ -63,11 +66,19 @@ export async function apiClient<T>(
     } catch {
       // Body bukan JSON
     }
-    throw new ApiError(
-      response.status,
-      errorData?.message || `HTTP ${response.status}: ${response.statusText}`,
-      errorData
-    );
+
+    let parsedMessage = `HTTP ${response.status}: ${response.statusText}`;
+    if (errorData?.message) {
+      if (Array.isArray(errorData.message)) {
+        parsedMessage = errorData.message.join(", ");
+      } else {
+        parsedMessage = errorData.message;
+      }
+    } else if (errorData?.error) {
+      parsedMessage = errorData.error;
+    }
+
+    throw new ApiError(response.status, parsedMessage, errorData);
   }
 
   // Jika response 204 No Content

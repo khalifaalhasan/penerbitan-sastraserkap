@@ -1,23 +1,23 @@
-import { ApiError, apiClient } from "@/lib/api-client";
+/**
+ * Submission Service — Sastra Serkap
+ * 
+ * Menangani komunikasi langsung dengan backend API resource Submissions.
+ * Sesuai referensi: docs/api-contract.md (Bagian 9: Submission API & Bagian 11: File Storage)
+ */
+
+import { apiClient } from "@/lib/api-client";
 import type {
-  AuthorBio,
-  CatalogEntry,
-  PuisiDetail,
-  Role,
-  SastraDetail,
   Submission,
-  SubmissionFile,
   SubmissionStatus,
-  SubmissionStatusHistory,
   SubmissionType,
-} from "../types";
+  Role,
+} from "@/types";
 
 export interface GetSubmissionsParams {
-  role?: Role;
-  userId?: string;
   status?: SubmissionStatus | "ALL";
   type?: SubmissionType | "ALL";
   search?: string;
+  userId?: string;
   page?: number;
   limit?: number;
 }
@@ -32,242 +32,154 @@ export interface PaginatedResult<T> {
   };
 }
 
-export interface SubmissionStats {
-  total: number;
-  awaitingReview: number;
-  inReview: number;
-  actionRequired: number;
-  resubmitted: number;
-  approved: number;
-  rejected: number;
-  draft: number;
-}
-
-interface BackendUserRef {
-  id: string;
-  name: string;
-  email?: string;
-}
-
-interface BackendFile {
-  id: string;
-  fileUrl: string;
-  fileName: string;
-  version: number;
-  uploadedById?: string;
-  uploadedAt: string;
-}
-
-interface BackendHistory {
-  id: string;
-  fromStatus: SubmissionStatus | null;
-  toStatus: SubmissionStatus;
-  note?: string | null;
-  actor: BackendUserRef;
-  createdAt: string;
-}
-
-interface BackendSastraDetail {
-  genre: string;
-  pageCount: number;
-  language?: string | null;
-  isbn?: string | null;
-}
-
-interface BackendPuisiDetail {
-  theme: string;
-  stanzaCount?: number | null;
-  wordCount?: number | null;
-}
-
-interface BackendSubmission {
-  id: string;
-  title: string;
-  type: SubmissionType;
-  status: SubmissionStatus;
-  description: string;
-  authorName: string;
-  penName?: string | null;
-  authorBio?: string | null;
-  authorPhone?: string | null;
-  userId: string;
-  currentReviewer?: BackendUserRef | null;
-  submittedAt?: string | null;
-  createdAt: string;
-  updatedAt: string;
-  detail?: BackendSastraDetail | BackendPuisiDetail | null;
-  file?: BackendFile | null;
-  files?: BackendFile[];
-  histories?: BackendHistory[];
-}
-
-interface BackendCatalogItem {
-  id: string;
-  slug: string;
-  title: string;
-  type: SubmissionType;
-  coverImageUrl?: string | null;
-  authorName: string;
-  detail?: BackendSastraDetail | BackendPuisiDetail | null;
-  publishedAt: string;
-}
-
-function mapSubmission(raw: BackendSubmission): Submission {
-  const sastraRaw =
-    raw.type === "SASTRA" && raw.detail && "genre" in raw.detail
-      ? raw.detail
-      : null;
-  const puisiRaw =
-    raw.type === "PUISI" && raw.detail && "theme" in raw.detail
-      ? raw.detail
-      : null;
-
-  const sastraDetail: SastraDetail | null = sastraRaw
-    ? {
-        id: `${raw.id}-sastra`,
-        submissionId: raw.id,
-        genre: sastraRaw.genre,
-        pageCount: sastraRaw.pageCount,
-        language: sastraRaw.language ?? undefined,
-        isbn: sastraRaw.isbn ?? null,
-      }
-    : null;
-
-  const puisiDetail: PuisiDetail | null = puisiRaw
-    ? {
-        id: `${raw.id}-puisi`,
-        submissionId: raw.id,
-        theme: puisiRaw.theme,
-        stanzaCount: puisiRaw.stanzaCount ?? undefined,
-        wordCount: puisiRaw.wordCount ?? undefined,
-      }
-    : null;
-
-  const rawFiles = raw.files ?? (raw.file ? [raw.file] : []);
-  const files: SubmissionFile[] = rawFiles.map((file) => ({
-    id: file.id,
-    submissionId: raw.id,
-    fileUrl: file.fileUrl,
-    fileName: file.fileName,
-    version: file.version,
-    uploadedById: file.uploadedById ?? raw.userId,
-    uploadedAt: file.uploadedAt,
-  }));
-
-  const statusHistory: SubmissionStatusHistory[] = (raw.histories ?? []).map(
-    (history) => ({
-      id: history.id,
-      submissionId: raw.id,
-      fromStatus: history.fromStatus,
-      toStatus: history.toStatus,
-      actorId: history.actor.id,
-      actorName: history.actor.name,
-      actorRole: history.actor.id === raw.userId ? "USER" : "ADMIN",
-      note: history.note ?? null,
-      createdAt: history.createdAt,
-    })
-  );
-
-  const authorBio: AuthorBio | undefined =
-    raw.penName || raw.authorBio || raw.authorPhone
-      ? {
-          penName: raw.penName ?? raw.authorName,
-          bio: raw.authorBio ?? "",
-          phone: raw.authorPhone ?? "",
-        }
-      : undefined;
-
-  return {
-    id: raw.id,
-    userId: raw.userId,
-    authorName: raw.authorName,
-    authorEmail: "",
-    authorBio,
-    type: raw.type,
-    title: raw.title,
-    description: raw.description,
-    status: raw.status,
-    currentReviewerId: raw.currentReviewer?.id ?? null,
-    currentReviewerName: raw.currentReviewer?.name ?? null,
-    sastraDetail,
-    puisiDetail,
-    files,
-    statusHistory,
-    submittedAt: raw.submittedAt ?? null,
-    createdAt: raw.createdAt,
-    updatedAt: raw.updatedAt,
-  };
-}
-
-function formatCatalogSummary(
-  type: SubmissionType,
-  detail?: BackendSastraDetail | BackendPuisiDetail | null
-): string {
-  if (!detail) return type;
-  if (type === "SASTRA" && "genre" in detail) {
-    return `${detail.genre} • ${detail.pageCount} halaman`;
-  }
-  if (type === "PUISI" && "theme" in detail) {
-    const parts = [detail.theme];
-    if (detail.stanzaCount) parts.push(`${detail.stanzaCount} bait`);
-    return parts.join(" • ");
-  }
-  return type;
-}
-
-function mapCatalogItem(raw: BackendCatalogItem): CatalogEntry {
-  return {
-    id: raw.id,
-    submissionId: raw.id,
-    title: raw.title,
-    type: raw.type,
-    slug: raw.slug,
-    coverImageUrl: raw.coverImageUrl ?? null,
-    authorName: raw.authorName,
-    isPublished: true,
-    publishedAt: raw.publishedAt,
-    detailSummary: formatCatalogSummary(raw.type, raw.detail),
-  };
-}
-
 export interface CreateSubmissionPayload {
+  type: SubmissionType;
   title: string;
   description: string;
-  type: SubmissionType;
   isDraft: boolean;
   fileUrl?: string;
   fileName?: string;
-  authorBio?: {
-    penName?: string;
-    bio?: string;
-    phone?: string;
+  authorBio: {
+    penName: string;
+    bio: string;
+    phone: string;
   };
   sastraDetail?: {
     genre: string;
     pageCount: number;
     language?: string;
-    isbn?: string | null;
-  } | null;
+    isbn?: string;
+  };
   puisiDetail?: {
     theme: string;
     stanzaCount?: number;
     wordCount?: number;
-  } | null;
+  };
+}
+
+export interface UpdateDraftPayload {
+  title?: string;
+  description?: string;
+  isDraft?: boolean;
+  fileUrl?: string;
+  fileName?: string;
+  sastraDetail?: {
+    genre?: string;
+    pageCount?: number;
+    language?: string;
+    isbn?: string;
+  };
+  puisiDetail?: {
+    theme?: string;
+    stanzaCount?: number;
+    wordCount?: number;
+  };
+}
+
+export interface FileUploadResponse {
+  url: string;
+  fileName: string;
+  key: string;
+}
+
+/**
+ * Normalisasi data submission dari format Backend API ke Frontend Presentation Model
+ */
+export function mapBackendToSubmission(data: any): Submission {
+  return {
+    id: data.id,
+    userId: data.userId,
+    authorName: data.authorName || data.author?.name || "Penulis",
+    authorEmail: data.author?.email || data.authorEmail || "",
+    authorBio: {
+      penName: data.penName || data.authorName || "",
+      bio: typeof data.authorBio === "string" ? data.authorBio : data.authorBio?.bio || "",
+      phone: data.authorPhone || data.authorBio?.phone || "",
+    },
+    type: data.type,
+    title: data.title,
+    description: data.description || "",
+    status: data.status,
+    currentReviewerId: data.currentReviewer?.id ?? data.currentReviewerId ?? null,
+    currentReviewerName: data.currentReviewer?.name ?? data.currentReviewerName ?? null,
+    sastraDetail: data.sastraDetail ?? (data.type === "SASTRA" && data.detail ? {
+      id: data.detail.id || data.id,
+      submissionId: data.id,
+      genre: data.detail.genre || "",
+      pageCount: data.detail.pageCount || 0,
+      language: data.detail.language || "Indonesia",
+      isbn: data.detail.isbn || null,
+    } : null),
+    puisiDetail: data.puisiDetail ?? (data.type === "PUISI" && data.detail ? {
+      id: data.detail.id || data.id,
+      submissionId: data.id,
+      theme: data.detail.theme || "",
+      stanzaCount: data.detail.stanzaCount || 0,
+      wordCount: data.detail.wordCount || 0,
+    } : null),
+    files: Array.isArray(data.files)
+      ? data.files.map((f: any) => ({
+          id: f.id,
+          submissionId: data.id,
+          fileUrl: f.fileUrl,
+          fileName: f.fileName,
+          fileSize: f.fileSize || "1.5 MB",
+          version: f.version || 1,
+          uploadedById: f.uploadedById || data.userId,
+          uploadedAt: f.uploadedAt || f.createdAt || new Date().toISOString(),
+        }))
+      : data.file
+      ? [{
+          id: data.file.id,
+          submissionId: data.id,
+          fileUrl: data.file.fileUrl,
+          fileName: data.file.fileName,
+          fileSize: "1.5 MB",
+          version: data.file.version || 1,
+          uploadedById: data.userId,
+          uploadedAt: data.file.uploadedAt || new Date().toISOString(),
+        }]
+      : [],
+    statusHistory: Array.isArray(data.histories)
+      ? data.histories.map((h: any) => ({
+          id: h.id,
+          submissionId: data.id,
+          fromStatus: h.fromStatus,
+          toStatus: h.toStatus,
+          actorId: h.actor?.id || h.actorId || "",
+          actorName: h.actor?.name || h.actorName || "Editor",
+          actorRole: (h.actor?.role || h.actorRole || "ADMIN") as Role,
+          note: h.note || null,
+          createdAt: h.createdAt,
+        }))
+      : Array.isArray(data.statusHistory)
+      ? data.statusHistory
+      : [],
+    submittedAt: data.submittedAt,
+    createdAt: data.createdAt,
+    updatedAt: data.updatedAt,
+  };
 }
 
 export const submissionService = {
-  async getSubmissions(
-    params: GetSubmissionsParams = {}
-  ): Promise<PaginatedResult<Submission>> {
+  /**
+   * Mengambil daftar naskah terpaginasi dari Backend API
+   * GET /api/v1/submissions
+   */
+  async getSubmissions(params: GetSubmissionsParams = {}): Promise<PaginatedResult<Submission>> {
     const query = new URLSearchParams();
+
     if (params.status && params.status !== "ALL") {
       query.set("status", params.status);
     }
     if (params.type && params.type !== "ALL") {
       query.set("type", params.type);
     }
-    if (params.search?.trim()) {
+    if (params.search && params.search.trim()) {
       query.set("q", params.search.trim());
+    }
+    if (params.userId) {
+      query.set("userId", params.userId);
     }
     if (params.page) {
       query.set("page", String(params.page));
@@ -276,144 +188,108 @@ export const submissionService = {
       query.set("limit", String(params.limit));
     }
 
-    const qs = query.toString();
-    const res = await apiClient<PaginatedResult<BackendSubmission>>(
-      `/submissions${qs ? `?${qs}` : ""}`
-    );
+    const endpoint = `/submissions${query.toString() ? `?${query.toString()}` : ""}`;
+    const result = await apiClient<{
+      data: any[];
+      meta: { total: number; page: number; limit: number; totalPages: number };
+    }>(endpoint, { method: "GET" });
 
     return {
-      data: res.data.map(mapSubmission),
-      meta: res.meta,
+      data: (result.data || []).map(mapBackendToSubmission),
+      meta: result.meta || {
+        total: result.data?.length || 0,
+        page: params.page || 1,
+        limit: params.limit || 10,
+        totalPages: 1,
+      },
     };
   },
 
-  async getStats(): Promise<SubmissionStats> {
-    const res = await this.getSubmissions({ page: 1, limit: 100 });
-    const items = res.data;
-
-    return {
-      total: res.meta.total,
-      awaitingReview: items.filter((s) => s.status === "AWAITING_REVIEW").length,
-      inReview: items.filter((s) => s.status === "IN_REVIEW").length,
-      actionRequired: items.filter((s) => s.status === "ACTION_REQUIRED").length,
-      resubmitted: items.filter((s) => s.status === "RESUBMITTED").length,
-      approved: items.filter((s) => s.status === "APPROVED").length,
-      rejected: items.filter((s) => s.status === "REJECTED").length,
-      draft: items.filter((s) => s.status === "DRAFT").length,
-    };
-  },
-
-  async getSubmissionById(id: string): Promise<Submission | null> {
-    try {
-      const raw = await apiClient<BackendSubmission>(`/submissions/${id}`);
-      return mapSubmission(raw);
-    } catch (err) {
-      if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
-        return null;
-      }
-      throw err;
-    }
-  },
-
-  async createSubmission(payload: CreateSubmissionPayload): Promise<Submission> {
-    const body = {
-      title: payload.title,
-      description: payload.description,
-      type: payload.type,
-      isDraft: payload.isDraft,
-      ...(payload.fileUrl ? { fileUrl: payload.fileUrl } : {}),
-      ...(payload.fileName ? { fileName: payload.fileName } : {}),
-      ...(payload.authorBio ? { authorBio: payload.authorBio } : {}),
-      ...(payload.sastraDetail
-        ? {
-            sastraDetail: {
-              genre: payload.sastraDetail.genre,
-              pageCount: payload.sastraDetail.pageCount,
-              ...(payload.sastraDetail.language
-                ? { language: payload.sastraDetail.language }
-                : {}),
-              ...(payload.sastraDetail.isbn
-                ? { isbn: payload.sastraDetail.isbn }
-                : {}),
-            },
-          }
-        : {}),
-      ...(payload.puisiDetail ? { puisiDetail: payload.puisiDetail } : {}),
-    };
-
-    const raw = await apiClient<BackendSubmission>("/submissions", {
-      method: "POST",
-      body: JSON.stringify(body),
+  /**
+   * Mengambil detail naskah berdasarkan ID
+   * GET /api/v1/submissions/:id
+   */
+  async getSubmissionById(id: string): Promise<Submission> {
+    const result = await apiClient<any>(`/submissions/${id}`, {
+      method: "GET",
     });
 
-    return mapSubmission(raw);
+    return mapBackendToSubmission(result);
   },
 
-  async updateDraft(
-    id: string,
-    payload: Partial<CreateSubmissionPayload>
-  ): Promise<Submission> {
-    const raw = await apiClient<BackendSubmission>(`/submissions/${id}`, {
+  /**
+   * Membuat naskah baru (Sastra / Puisi)
+   * POST /api/v1/submissions
+   */
+  async createSubmission(payload: CreateSubmissionPayload): Promise<Submission> {
+    const result = await apiClient<any>("/submissions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+
+    return mapBackendToSubmission(result);
+  },
+
+  /**
+   * Memperbarui draf naskah mandiri
+   * PATCH /api/v1/submissions/:id
+   */
+  async updateDraftSubmission(id: string, payload: UpdateDraftPayload): Promise<Submission> {
+    const result = await apiClient<any>(`/submissions/${id}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     });
 
-    return mapSubmission(raw);
+    return mapBackendToSubmission(result);
   },
 
-  async updateSubmissionStatus(
-    id: string,
-    newStatus: SubmissionStatus,
-    note?: string
-  ): Promise<Submission> {
-    const raw = await apiClient<BackendSubmission>(`/submissions/${id}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        status: newStatus,
-        ...(note ? { note } : {}),
-      }),
-    });
-
-    return mapSubmission(raw);
-  },
-
+  /**
+   * Mengirimkan naskah revisi (Penulis)
+   * POST /api/v1/submissions/:id/resubmit
+   */
   async resubmitSubmission(
     id: string,
-    file: { fileName: string; fileUrl: string },
-    note: string
+    payload: { fileUrl: string; fileName: string; note: string }
   ): Promise<Submission> {
-    const raw = await apiClient<BackendSubmission>(
-      `/submissions/${id}/resubmit`,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          fileUrl: file.fileUrl,
-          fileName: file.fileName,
-          note,
-        }),
-      }
-    );
+    const result = await apiClient<any>(`/submissions/${id}/resubmit`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
 
-    return mapSubmission(raw);
+    return mapBackendToSubmission(result);
   },
 
-  async getCatalog(params?: {
-    type?: SubmissionType;
-    search?: string;
-    page?: number;
-    limit?: number;
-  }): Promise<CatalogEntry[]> {
-    const query = new URLSearchParams();
-    if (params?.type) query.set("type", params.type);
-    if (params?.search?.trim()) query.set("q", params.search.trim());
-    if (params?.page) query.set("page", String(params.page));
-    query.set("limit", String(params?.limit ?? 50));
+  /**
+   * Mengubah status editorial naskah (Admin)
+   * PATCH /api/v1/submissions/:id/status
+   */
+  async updateSubmissionStatus(
+    id: string,
+    status: SubmissionStatus,
+    note?: string
+  ): Promise<Submission> {
+    const trimmedNote = note?.trim();
+    const result = await apiClient<any>(`/submissions/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify(trimmedNote ? { status, note: trimmedNote } : { status }),
+    });
 
-    const qs = query.toString();
-    const res = await apiClient<PaginatedResult<BackendCatalogItem>>(
-      `/catalog${qs ? `?${qs}` : ""}`
-    );
+    return mapBackendToSubmission(result);
+  },
 
-    return res.data.map(mapCatalogItem);
+  /**
+   * Mengunggah berkas naskah manuskrip ke storage S3/MinIO
+   * POST /api/v1/files/upload
+   */
+  async uploadFile(file: File): Promise<FileUploadResponse> {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const result = await apiClient<FileUploadResponse>("/files/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    return result;
   },
 };

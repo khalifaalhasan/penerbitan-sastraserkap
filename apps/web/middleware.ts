@@ -1,11 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const AUTH_URL =
+const RAW_AUTH_URL =
   process.env.INTERNAL_AUTH_URL ||
   process.env.NEXT_PUBLIC_AUTH_URL ||
   (process.env.NEXT_PUBLIC_API_URL
     ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/v1\/?$/, "")
     : "http://127.0.0.1:4000");
+
+// Hindari kegagalan resolusi IPv6 (::1) pada localhost di edge/server runtime Windows
+const AUTH_URL = RAW_AUTH_URL.replace("://localhost", "://127.0.0.1");
 
 interface SessionUser {
   id: string;

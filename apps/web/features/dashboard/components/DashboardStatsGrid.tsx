@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import type { Role } from "@/types";
-import type { SubmissionStats } from "@/services/submission-service";
+import type { DashboardStats as SubmissionStats } from "@/services/dashboard.service";
 import {
   Files,
   FileClock,

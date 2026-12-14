@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@repo/ui/button";
-import { Input } from "@repo/ui/input";
 import { Textarea } from "@repo/ui/textarea";
+import { UploadCloud, FileText } from "@repo/ui/icons";
 
 interface SubmissionDecisionModalProps {
   activeModal: "APPROVE" | "REVISE" | "REJECT" | "RESUBMIT" | null;
@@ -9,7 +9,10 @@ interface SubmissionDecisionModalProps {
   actionNote: string;
   onActionNoteChange: (note: string) => void;
   resubmitFileName: string;
-  onResubmitFileNameChange: (name: string) => void;
+  isUploadingResubmit: boolean;
+  resubmitUploadError: string | null;
+  onResubmitFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onClearResubmitFile: () => void;
   isSubmittingAction: boolean;
   onConfirmDecision: (decision: "APPROVED" | "ACTION_REQUIRED" | "REJECTED") => void;
   onConfirmResubmit: () => void;
@@ -21,7 +24,10 @@ export function SubmissionDecisionModal({
   actionNote,
   onActionNoteChange,
   resubmitFileName,
-  onResubmitFileNameChange,
+  isUploadingResubmit,
+  resubmitUploadError,
+  onResubmitFileUpload,
+  onClearResubmitFile,
   isSubmittingAction,
   onConfirmDecision,
   onConfirmResubmit,
@@ -49,22 +55,54 @@ export function SubmissionDecisionModal({
             "Unggah berkas naskah terbaru yang telah Anda perbaiki sesuai catatan editor."}
         </p>
 
-        {/* Resubmit Specific File Input */}
+        {/* Resubmit Specific File Upload */}
         {activeModal === "RESUBMIT" && (
           <div className="space-y-2">
             <label className="font-mono text-xs uppercase tracking-wider font-bold text-[#aaaaaa]">
-              Pilih Berkas Revisi
+              Unggah Berkas Revisi (PDF / DOCX, Maks. 20 MB)
             </label>
-            <Input
-              type="text"
-              placeholder="Contoh: Naskah_Revisi_Final_v2.pdf"
-              value={resubmitFileName}
-              onChange={(e) => onResubmitFileNameChange(e.target.value)}
-              className="bg-[#181818] border-2 border-[#333333] text-white"
-            />
-            <p className="font-mono text-[11px] text-[#666666]">
-              (Simulasi mock unggah berkas PDF/DOCX)
-            </p>
+            {resubmitFileName ? (
+              <div className="flex items-center justify-between gap-3 rounded-xs border-2 border-[#ccff00] bg-[#141d14] p-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <FileText className="h-4 w-4 shrink-0 text-[#ccff00]" />
+                  <span className="font-mono text-xs font-bold text-white truncate">
+                    {resubmitFileName}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onClearResubmitFile}
+                  disabled={isUploadingResubmit || isSubmittingAction}
+                  className="text-[11px] font-mono uppercase shrink-0"
+                >
+                  Ganti
+                </Button>
+              </div>
+            ) : (
+              <label className="flex flex-col items-center justify-center rounded-xs border-2 border-dashed border-[#333333] bg-[#141414] p-5 text-center cursor-pointer hover:border-[#ccff00] hover:bg-[#181818] transition-colors">
+                <UploadCloud className="h-7 w-7 text-[#666666]" />
+                <span className="mt-2 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                  {isUploadingResubmit
+                    ? "Mengunggah berkas revisi..."
+                    : "Klik untuk memilih berkas revisi"}
+                </span>
+                <span className="mt-1 font-mono text-[11px] text-[#666666]">
+                  PDF, DOC, atau DOCX hingga 20 MB
+                </span>
+                <input
+                  type="file"
+                  accept=".pdf,.docx,.doc"
+                  className="hidden"
+                  onChange={onResubmitFileUpload}
+                  disabled={isUploadingResubmit || isSubmittingAction}
+                />
+              </label>
+            )}
+            {resubmitUploadError && (
+              <p className="font-mono text-xs text-[#ff5555]">{resubmitUploadError}</p>
+            )}
           </div>
         )}
 
@@ -143,7 +181,7 @@ export function SubmissionDecisionModal({
             <Button
               size="sm"
               onClick={onConfirmResubmit}
-              disabled={isSubmittingAction}
+              disabled={isSubmittingAction || isUploadingResubmit || !resubmitFileName}
               className="bg-[#ccff00] text-[#0a0a0a] hover:bg-[#b8e600] font-mono uppercase text-xs font-black shadow-[3px_3px_0px_#ffffff]"
             >
               Kirim Revisi Sekarang

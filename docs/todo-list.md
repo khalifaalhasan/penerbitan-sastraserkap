@@ -119,11 +119,12 @@ Nilai tersebut merupakan konfigurasi contoh dan perlu disesuaikan dengan alamat 
 
 | ID | Tugas | Status | Catatan |
 |---|---|---|---|
-| FE-01 | Integrasi login FE dengan Better Auth | `BLOCKED` | Menunggu konfigurasi dan mekanisme autentikasi yang disepakati dengan BE. |
-| FE-02 | Mengubah submission service dari `localStorage` menjadi pemanggilan API asinkron | `BLOCKED` | Menunggu kontrak endpoint dan struktur respons final. |
-| FE-03 | Mengganti simulasi unggah berkas dengan integrasi upload sebenarnya | `BLOCKED` | Menunggu endpoint upload, format payload, dan aturan validasi berkas. |
-| FE-04 | Membuat dialog atau popover notifikasi dalam aplikasi | `BACKLOG` | Pekerjaan UI FE; implementasi dapat dilakukan tanpa menunggu endpoint notifikasi. |
-| FE-05 | Menonaktifkan persona switcher pada production build | `BACKLOG` | Memastikan kontrol khusus pengujian tidak tersedia sebagai fitur pengguna produksi. |
+| FE-01 | Integrasi login FE dengan Better Auth | `IN_PROGRESS` | Service dan form terhubung ke endpoint Better Auth; pengujian live menunggu stack backend aktif dengan akun admin yang di-seed. |
+| FE-02 | Mengubah submission service dari `localStorage` menjadi pemanggilan API asinkron | `READY` | Service telah dimigrasikan penuh ke endpoint async `/submissions`; penanganan loading, error, pagination, dan filter live telah siap. |
+| FE-03 | Mengganti simulasi unggah berkas dengan integrasi upload sebenarnya | `READY` | Terhubung ke endpoint `POST /files/upload` (multipart/form-data) dengan batas 20 MB; menunggu service backend/storage aktif. |
+| FE-04 | Notifikasi UI & Resend Email | `READY` | Service `notification-service.ts` terhubung ke `GET /notifications` & `PATCH /notifications/:id/read`; UI resend email diisolasi via `TODO(API CREATE)`. |
+| FE-05 | Menonaktifkan persona switcher | `DONE` | Persona switcher dan mock toggler telah dihapus dari Login, Navbar, dan Sidebar. |
+| FE-06 | Speaker Directory (Daftar Penutur) | `ON HOLD` | Ditangguhkan (ON HOLD) sesuai arahan kebutuhan. |
 
 ### FE-01 — Integrasi Login
 
@@ -244,11 +245,13 @@ Dokumen audit sebelumnya mencatat hasil berikut pada 29 Oktober 2026. Hasil ini 
 | Area | Status |
 |---|---|
 | UI halaman utama FE | `DONE` berdasarkan audit sebelumnya |
-| Interaksi sisi klien | `DONE` untuk interaksi yang sudah diimplementasikan; perlu regresi test |
-| Persiapan titik integrasi | `READY` setelah hasil audit diverifikasi kembali |
-| Integrasi API aktual | `BLOCKED` oleh kontrak dan ketersediaan backend |
-| Autentikasi aktual | `BLOCKED` oleh konfigurasi integrasi Better Auth |
-| Pengujian end-to-end FE + BE | `BACKLOG` sampai lingkungan integrasi tersedia |
+| Interaksi sisi klien | `DONE` untuk interaksi yang sudah diimplementasikan |
+| Persiapan titik integrasi | `DONE` (klien API terpusat & konfigurasi environment selesai) |
+| Integrasi API aktual (Submissions, Catalog, Dashboard) | `READY` (service & kontainer siap terhubung ke backend aktif) |
+| Autentikasi & Session Better Auth | `IN_PROGRESS` (service, guard middleware, & form siap; menunggu verifikasi stack BE) |
+| Initial ADMIN Provisioning | `READY` (mekanisme `pnpm seed` dan kredensial default teridentifikasi pada backend) |
+| Direktori Penutur (Speaker Directory) | `ON_HOLD` sesuai keputusan proyek |
+| Pengujian end-to-end FE + BE | `BACKLOG` sampai stack server backend aktif |
 
 **Tidak menggunakan persentase 100% untuk seluruh UI, interaksi, atau persiapan API**, karena angka tersebut dapat disalahartikan sebagai semua fitur sudah tervalidasi dan terintegrasi. Status di atas menjelaskan cakupan pekerjaan secara lebih spesifik.
 

@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/contexts/auth-context";
 import { submissionService } from "@/services/submission-service";
 import type { Submission } from "@/types";
 import { STATUS_MAP } from "@/constants/status.constants";
-import { Clock, AlertCircle, ArrowLeft, CheckCircle2 } from "@repo/ui/icons";
+import { Clock, AlertCircle, ArrowLeft, CheckCircle2, RotateCcw } from "@repo/ui/icons";
 import { Button } from "@repo/ui/button";
 import { SubmissionDetailHeader } from "../components/SubmissionDetailHeader";
 import { SubmissionDetailOverview } from "../components/SubmissionDetailOverview";
@@ -24,6 +24,7 @@ export function SubmissionDetailContainer() {
 
   const [submission, setSubmission] = useState<Submission | null>(null);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Modal / Action State
   const [activeModal, setActiveModal] = useState<
@@ -31,53 +32,64 @@ export function SubmissionDetailContainer() {
   >(null);
   const [actionNote, setActionNote] = useState("");
   const [resubmitFileName, setResubmitFileName] = useState("");
+  const [resubmitFileUrl, setResubmitFileUrl] = useState("");
+  const [isUploadingResubmit, setIsUploadingResubmit] = useState(false);
+  const [resubmitUploadError, setResubmitUploadError] = useState<string | null>(null);
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
   const [actionSuccessMsg, setActionSuccessMsg] = useState("");
 
-  useEffect(() => {
+  const loadData = useCallback(async () => {
     if (!submissionId || !currentUser) return;
-    let active = true;
     setLoading(true);
+    setErrorMessage(null);
 
-    submissionService
-      .getSubmissionById(submissionId)
-      .then((found) => {
-        if (!active) return;
-        setSubmission(found);
-      })
-      .catch(() => {
-        if (!active) return;
-        setSubmission(null);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    try {
+      // Mengambil detail naskah live dari endpoint GET /api/v1/submissions/:id
+      const found = await submissionService.getSubmissionById(submissionId);
+      setSubmission(found);
+    } catch (err: any) {
+      setErrorMessage(
+        err.message || "Naskah tidak ditemukan atau Anda tidak memiliki akses ke naskah ini."
+      );
+      setSubmission(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [submissionId, currentUser]);
 
-    return () => {
-      active = false;
-    };
-  }, [submissionId, activeRole, currentUser]);
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   if (loading) {
     return (
-      <div className="py-20 text-center">
+      <div className="py-24 text-center space-y-3 font-sans">
         <Clock className="mx-auto h-8 w-8 animate-spin text-[#ccff00]" />
-        <p className="mt-3 text-sm text-[#888888]">Memuat detail naskah...</p>
+        <p className="font-serif italic text-sm text-[#888888]">Memuat detail naskah dari server...</p>
       </div>
     );
   }
 
-  if (!submission) {
+  if (errorMessage || !submission) {
     return (
-      <div className="py-20 text-center rounded-xs border-2 border-[#ff3333] bg-[#111111] p-8 max-w-xl mx-auto shadow-[6px_6px_0px_#ff3333]">
+      <div className="py-16 text-center rounded-xs border-2 border-[#ff3333] bg-[#111111] p-8 max-w-xl mx-auto shadow-[6px_6px_0px_#ff3333] space-y-4 font-sans">
         <AlertCircle className="mx-auto h-12 w-12 text-[#ff5555]" />
-        <h2 className="mt-3 text-lg font-serif italic font-bold text-white">Naskah Tidak Ditemukan</h2>
-        <p className="mt-1 text-sm text-[#aaaaaa]">
-          Naskah dengan ID <code className="text-[#ccff00] font-mono">{submissionId}</code> tidak ditemukan atau Anda tidak memiliki akses untuk membuka naskah ini.
+        <h2 className="font-serif italic text-lg font-bold text-white">Naskah Tidak Ditemukan</h2>
+        <p className="text-xs text-[#aaaaaa] leading-relaxed">
+          {errorMessage || `Naskah dengan ID "${submissionId}" tidak ditemukan atau Anda tidak memiliki izin untuk melihatnya.`}
         </p>
-        <div className="mt-6">
+        <div className="flex justify-center gap-3 pt-2">
+          <Button
+            onClick={loadData}
+            variant="outline"
+            size="sm"
+            className="gap-2 text-xs border-2 border-[#333333]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Coba Lagi
+          </Button>
           <Link href="/dashboard/submissions">
-            <Button variant="outline" size="sm" className="gap-2 text-xs border-2 border-[#333333] hover:border-[#ccff00]">
+            <Button variant="default" size="sm" className="gap-2 text-xs">
               <ArrowLeft className="h-4 w-4" />
               Kembali ke Daftar Naskah
             </Button>
@@ -89,10 +101,11 @@ export function SubmissionDetailContainer() {
 
   const meta = STATUS_MAP[submission.status];
 
-  // Action handlers
+  // Action handlers terhubung ke Backend API
   const handleStartReview = async () => {
     if (!currentUser) return;
     try {
+      // PATCH /api/v1/submissions/:id/status (IN_REVIEW)
       const updated = await submissionService.updateSubmissionStatus(
         submission.id,
         "IN_REVIEW",
@@ -101,10 +114,8 @@ export function SubmissionDetailContainer() {
       setSubmission(updated);
       setActionSuccessMsg("Status berhasil diubah menjadi: Sedang Ditelaah.");
       setTimeout(() => setActionSuccessMsg(""), 4000);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Gagal memulai review.";
-      alert(message);
+    } catch (err: any) {
+      alert(err.message || "Gagal memulai review.");
     }
   };
 
@@ -122,6 +133,7 @@ export function SubmissionDetailContainer() {
 
     setIsSubmittingAction(true);
     try {
+      // PATCH /api/v1/submissions/:id/status (APPROVED / ACTION_REQUIRED / REJECTED)
       const updated = await submissionService.updateSubmissionStatus(
         submission.id,
         decision,
@@ -138,21 +150,41 @@ export function SubmissionDetailContainer() {
             : "Naskah telah ditandai ditolak."
       );
       setTimeout(() => setActionSuccessMsg(""), 5000);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Gagal memproses keputusan editorial.";
-      alert(message);
+    } catch (err: any) {
+      alert(err.message || "Gagal memproses keputusan editorial.");
     } finally {
       setIsSubmittingAction(false);
     }
   };
 
+  const handleResubmitFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 20 * 1024 * 1024) {
+      setResubmitUploadError("Ukuran berkas melebihi batas maksimal 20 MB.");
+      return;
+    }
+
+    setIsUploadingResubmit(true);
+    setResubmitUploadError(null);
+    try {
+      const uploadRes = await submissionService.uploadFile(file);
+      setResubmitFileName(uploadRes.fileName || file.name);
+      setResubmitFileUrl(uploadRes.url);
+    } catch (err: any) {
+      setResubmitUploadError(
+        err.message || "Gagal mengunggah berkas revisi ke server penyimpanan."
+      );
+    } finally {
+      setIsUploadingResubmit(false);
+    }
+  };
+
   const handleResubmit = async () => {
     if (!currentUser) return;
-    if (!resubmitFileName.trim()) {
-      alert("Silakan pilih berkas revisi yang akan diunggah!");
+    if (!resubmitFileName.trim() || !resubmitFileUrl.trim()) {
+      alert("Silakan unggah berkas revisi terlebih dahulu!");
       return;
     }
     if (!actionNote.trim()) {
@@ -162,26 +194,27 @@ export function SubmissionDetailContainer() {
 
     setIsSubmittingAction(true);
     try {
+      // POST /api/v1/submissions/:id/resubmit
       const updated = await submissionService.resubmitSubmission(
         submission.id,
         {
           fileName: resubmitFileName,
-          fileUrl: `https://storage.sastraserkap.id/submissions/revisi-${Date.now()}-${encodeURIComponent(resubmitFileName)}`,
-        },
-        actionNote.trim()
+          fileUrl: resubmitFileUrl,
+          note: actionNote.trim(),
+        }
       );
       setSubmission(updated);
       setActiveModal(null);
       setActionNote("");
       setResubmitFileName("");
+      setResubmitFileUrl("");
+      setResubmitUploadError(null);
       setActionSuccessMsg(
-        "Revisi berhasil diunggah! Status kini menjadi: Revisi Terkirim."
+        "Revisi berhasil diunggah! Status naskah kini menjadi: Revisi Terkirim."
       );
       setTimeout(() => setActionSuccessMsg(""), 5000);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Gagal mengunggah naskah revisi.";
-      alert(message);
+    } catch (err: any) {
+      alert(err.message || "Gagal mengunggah naskah revisi.");
     } finally {
       setIsSubmittingAction(false);
     }
@@ -190,21 +223,21 @@ export function SubmissionDetailContainer() {
   const handleSubmitDraft = async () => {
     if (!currentUser) return;
     try {
-      const updated = await submissionService.updateDraft(submission.id, {
-        isDraft: false,
-      });
+      // PATCH /api/v1/submissions/:id (USER mengajukan draf -> AWAITING_REVIEW)
+      const updated = await submissionService.updateDraftSubmission(
+        submission.id,
+        { isDraft: false }
+      );
       setSubmission(updated);
       setActionSuccessMsg("Naskah berhasil diajukan untuk review editorial!");
       setTimeout(() => setActionSuccessMsg(""), 4000);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Gagal mengajukan draf naskah.";
-      alert(message);
+    } catch (err: any) {
+      alert(err.message || "Gagal mengajukan naskah draf.");
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
       {/* Detail Header & Breadcrumb */}
       <SubmissionDetailHeader submission={submission} meta={meta} />
 
@@ -256,11 +289,20 @@ export function SubmissionDetailContainer() {
           setActiveModal(null);
           setActionNote("");
           setResubmitFileName("");
+          setResubmitFileUrl("");
+          setResubmitUploadError(null);
         }}
         actionNote={actionNote}
         onActionNoteChange={setActionNote}
         resubmitFileName={resubmitFileName}
-        onResubmitFileNameChange={setResubmitFileName}
+        isUploadingResubmit={isUploadingResubmit}
+        resubmitUploadError={resubmitUploadError}
+        onResubmitFileUpload={handleResubmitFileUpload}
+        onClearResubmitFile={() => {
+          setResubmitFileName("");
+          setResubmitFileUrl("");
+          setResubmitUploadError(null);
+        }}
         isSubmittingAction={isSubmittingAction}
         onConfirmDecision={handleConfirmDecision}
         onConfirmResubmit={handleResubmit}

@@ -210,5 +210,46 @@ export const authService = {
 
     await handleAuthResponse(response);
   },
+
+  /**
+   * Membuat user baru oleh ADMIN via Better Auth Admin Plugin
+   * POST /api/auth/admin/create-user
+   * Sesuai referensi: docs/api-contract.md Bagian 5.3
+   */
+  async createWriterUser(payload: {
+    email: string;
+    password: string;
+    name: string;
+    role?: "USER" | "ADMIN";
+  }): Promise<User> {
+    const response = await fetch(`${AUTH_URL}/api/auth/admin/create-user`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: payload.email.trim(),
+        password: payload.password,
+        name: payload.name.trim(),
+        role: payload.role ?? "USER",
+      }),
+    });
+
+    const data = await handleAuthResponse<{ user?: BetterAuthUser }>(response);
+    if (!data?.user) {
+      throw new Error("Gagal membuat akun pengguna.");
+    }
+
+    return {
+      id: data.user.id,
+      name: data.user.name,
+      email: data.user.email,
+      role: data.user.role,
+      avatarUrl: data.user.image ?? undefined,
+      emailVerified: data.user.emailVerified,
+      createdAt: data.user.createdAt,
+    };
+  },
 };
 

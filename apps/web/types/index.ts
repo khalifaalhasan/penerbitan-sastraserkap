@@ -91,7 +91,7 @@ export interface Submission {
 
 export interface CatalogEntry {
   id: string;
-  submissionId: string;
+  submissionId?: string | null;
   title: string;
   type: SubmissionType;
   slug: string;

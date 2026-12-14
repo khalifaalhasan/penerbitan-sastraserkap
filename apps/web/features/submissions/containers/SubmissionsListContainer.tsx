@@ -9,7 +9,7 @@ import {
   type PaginatedResult,
 } from "@/services/submission-service";
 import type { Submission, SubmissionStatus, SubmissionType } from "@/types";
-import { Plus } from "@repo/ui/icons";
+import { Plus, Clock, AlertCircle, RotateCcw } from "@repo/ui/icons";
 import { Button } from "@repo/ui/button";
 import { Card, CardContent } from "@repo/ui/card";
 import { SubmissionFilters } from "../components/SubmissionFilters";
@@ -33,6 +33,8 @@ export function SubmissionsListContainer() {
     data: [],
     meta: { total: 0, page: 1, limit: 6, totalPages: 1 },
   });
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Sinkronisasi status filter dari query parameter URL jika berubah dari luar (misal: navigasi kartu dashboard)
   useEffect(() => {
@@ -42,11 +44,12 @@ export function SubmissionsListContainer() {
 
   const loadData = useCallback(async () => {
     if (!currentUser) return;
+    setIsLoading(true);
+    setErrorMessage(null);
 
     try {
+      // Mengambil data naskah terpaginasi dari Backend API GET /api/v1/submissions
       const res = await submissionService.getSubmissions({
-        role: activeRole,
-        userId: currentUser.id,
         status: selectedStatus,
         type: selectedType,
         search: search,
@@ -54,16 +57,17 @@ export function SubmissionsListContainer() {
         limit: 6,
       });
       setResult(res);
-    } catch {
-      setResult({
-        data: [],
-        meta: { total: 0, page: currentPage, limit: 6, totalPages: 1 },
-      });
+    } catch (err: any) {
+      setErrorMessage(
+        err.message || "Gagal memuat daftar naskah dari server backend."
+      );
+    } finally {
+      setIsLoading(false);
     }
-  }, [activeRole, currentUser, selectedStatus, selectedType, search, currentPage]);
+  }, [currentUser, selectedStatus, selectedType, search, currentPage]);
 
   useEffect(() => {
-    void loadData();
+    loadData();
   }, [loadData]);
 
   // Handler saat filter status diubah, perbarui URL query parameter secara reaktif
@@ -93,7 +97,7 @@ export function SubmissionsListContainer() {
     search.trim() !== "" || selectedStatus !== "ALL" || selectedType !== "ALL";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -135,25 +139,52 @@ export function SubmissionsListContainer() {
         hasActiveFilters={hasActiveFilters}
       />
 
-      {/* Table Section */}
-      <Card className="rounded-xs border-2 border-[#2b2b2b] bg-[#111111] shadow-[4px_4px_0px_#1c1c1c]">
-        <CardContent className="p-0">
-          <SubmissionTable
-            submissions={result.data}
-            activeRole={activeRole}
-            onResetFilters={handleResetFilters}
-          />
-        </CardContent>
-      </Card>
+      {/* Error state */}
+      {errorMessage ? (
+        <div className="rounded-xs border-2 border-[#ff3333] bg-[#111111] p-8 text-center space-y-4 shadow-[4px_4px_0px_#ff3333]">
+          <AlertCircle className="mx-auto h-10 w-10 text-[#ff5555]" />
+          <h3 className="font-serif italic font-bold text-white text-base">
+            Gagal Memuat Naskah
+          </h3>
+          <p className="text-xs text-[#aaaaaa]">{errorMessage}</p>
+          <Button
+            onClick={loadData}
+            variant="outline"
+            size="sm"
+            className="gap-2 text-xs border-2 border-[#333333]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Coba Lagi
+          </Button>
+        </div>
+      ) : isLoading ? (
+        <div className="py-20 text-center space-y-3">
+          <Clock className="mx-auto h-8 w-8 animate-spin text-[#ccff00]" />
+          <p className="text-xs text-[#888888]">Mengambil daftar naskah dari server...</p>
+        </div>
+      ) : (
+        <>
+          {/* Table Section */}
+          <Card className="rounded-xs border-2 border-[#2b2b2b] bg-[#111111] shadow-[4px_4px_0px_#1c1c1c]">
+            <CardContent className="p-0">
+              <SubmissionTable
+                submissions={result.data}
+                activeRole={activeRole}
+                onResetFilters={handleResetFilters}
+              />
+            </CardContent>
+          </Card>
 
-      {/* Pagination */}
-      {result.meta.totalPages > 1 && (
-        <SubmissionPagination
-          page={currentPage}
-          totalPages={result.meta.totalPages}
-          total={result.meta.total}
-          onPageChange={(page) => setCurrentPage(page)}
-        />
+          {/* Pagination */}
+          {result.meta.totalPages > 1 && (
+            <SubmissionPagination
+              page={currentPage}
+              totalPages={result.meta.totalPages}
+              total={result.meta.total}
+              onPageChange={(page) => setCurrentPage(page)}
+            />
+          )}
+        </>
       )}
     </div>
   );

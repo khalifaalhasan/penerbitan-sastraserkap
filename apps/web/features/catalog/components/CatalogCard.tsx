@@ -39,17 +39,26 @@ export function CatalogCard({ entry }: CatalogCardProps) {
           {entry.detailSummary}
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-[#222222] text-xs">
-          <Link href={`/dashboard/submissions/${entry.submissionId}`}>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5 font-mono text-xs uppercase tracking-wider h-8 border-2 border-[#333333] bg-[#161616] hover:border-[#ccff00] hover:text-[#ccff00]"
-            >
-              Arsip Kurasi
-              <ExternalLink className="h-3 w-3" />
-            </Button>
-          </Link>
+        <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#222222] text-xs">
+          <span className="font-mono text-[11px] text-[#777777] truncate">
+            /{entry.slug}
+          </span>
+          {entry.submissionId ? (
+            <Link href={`/dashboard/submissions/${entry.submissionId}`}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 font-mono text-xs uppercase tracking-wider h-8 border-2 border-[#333333] bg-[#161616] hover:border-[#ccff00] hover:text-[#ccff00]"
+              >
+                Arsip Kurasi
+                <ExternalLink className="h-3 w-3" />
+              </Button>
+            </Link>
+          ) : (
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#ccff00] shrink-0">
+              Terbit Publik
+            </span>
+          )}
         </div>
       </CardContent>
     </Card>

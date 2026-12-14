@@ -53,5 +53,6 @@ export {
   Mail,
   Loader2,
   KeyRound,
-  Fingerprint
+  Fingerprint,
+  UserPlus
 } from "lucide-react";

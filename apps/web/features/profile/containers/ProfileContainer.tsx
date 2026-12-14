@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { ProfileInfoCard } from "../components/ProfileInfoCard";
 import { EditProfileForm } from "../components/EditProfileForm";
 import { ChangePasswordForm } from "../components/ChangePasswordForm";
+import { CreateWriterForm } from "../components/CreateWriterForm";
 import type { ChangePasswordPayload } from "@/services/auth-service";
 
 export function ProfileContainer() {
@@ -45,13 +46,13 @@ export function ProfileContainer() {
           <ProfileInfoCard user={currentUser} onLogout={logout} />
         </div>
 
-        {/* Right Column: Edit Name & Change Password Forms */}
+        {/* Right Column: Edit Name, Change Password & Admin Create Writer Forms */}
         <div className="space-y-6 lg:col-span-2">
           <EditProfileForm user={currentUser} onUpdateName={handleUpdateName} />
           <ChangePasswordForm onChangePassword={handleChangePassword} />
+          {currentUser.role === "ADMIN" && <CreateWriterForm />}
         </div>
       </div>
     </div>
   );
 }
-

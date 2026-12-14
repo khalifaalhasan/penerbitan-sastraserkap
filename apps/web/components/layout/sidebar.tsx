@@ -9,6 +9,7 @@ import {
   User as UserIcon,
   X,
   LogOut,
+  Settings,
 } from "@repo/ui/icons";
 import { Badge } from "@repo/ui/badge";
 import { ADMIN_NAV_ITEMS, WRITER_NAV_ITEMS } from "../../constants/navigation.constants";
@@ -76,7 +77,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               </span>
             </div>
             <Badge variant={activeRole === "ADMIN" ? "default" : "secondary"}>
-              {activeRole === "ADMIN" ? "Editor Redaksi" : "Penulis (User)"}
+              {activeRole === "ADMIN" ? "Admin Editor" : "Penulis (User)"}
             </Badge>
           </div>
         </div>
@@ -112,18 +113,25 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
 
         {/* Bottom Panel */}
-        <div className="border-t-2 border-[#262626] p-4 space-y-3 bg-[#0a0a0a]">
-          <div className="flex gap-2">
-            <button
-              onClick={logout}
-              type="button"
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#ff5555] transition-all hover:border-[#ff5555] hover:text-[#ff7777]"
-              title="Keluar dari sesi ini"
-            >
-              <LogOut className="h-3 w-3" />
-              Keluar
-            </button>
-          </div>
+        <div className="border-t-2 border-[#262626] p-4 space-y-2 bg-[#0a0a0a]">
+          <Link
+            href="/dashboard/profile"
+            onClick={onClose}
+            className="flex items-center justify-center gap-2 rounded-xs border-2 border-[#2a2a2a] bg-[#141414] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#aaaaaa] hover:border-[#ccff00] hover:text-[#ccff00] transition-colors"
+          >
+            <Settings className="h-3.5 w-3.5" />
+            <span>Pengaturan Akun</span>
+          </Link>
+
+          <button
+            onClick={logout}
+            type="button"
+            className="w-full flex items-center justify-center gap-2 rounded-xs border-2 border-[#333333] bg-[#161616] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#ff5555] transition-all hover:border-[#ff5555] hover:bg-[#ff5555]/10 hover:text-[#ff7777]"
+            title="Keluar dari sesi ini"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Keluar (Logout)</span>
+          </button>
         </div>
       </aside>
     </>
