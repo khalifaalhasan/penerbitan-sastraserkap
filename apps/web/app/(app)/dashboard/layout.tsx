@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
-import { Sidebar } from "../../components/layout/sidebar";
-import { Navbar } from "../../components/layout/navbar";
+import { Sidebar } from "@/components/layout/sidebar";
+import { Navbar } from "@/components/layout/navbar";
 
 export default function DashboardLayout({
   children,

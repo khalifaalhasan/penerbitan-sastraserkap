@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     "Platform digital terpadu penerbitan karya sastra dan puisi Sastra Serkap.",
 };
 
-import { Providers } from "./providers";
+
 
 export default function RootLayout({
   children,
@@ -33,7 +33,7 @@ export default function RootLayout({
       <body
         className={`${spaceGrotesk.variable} ${playfair.variable} font-sans bg-[#0a0a0a] text-[#f4f4f0] antialiased selection:bg-[#ccff00] selection:text-[#0a0a0a] min-h-screen`}
       >
-        <Providers>{children}</Providers>
+        {children}
       </body>
     </html>
   );
