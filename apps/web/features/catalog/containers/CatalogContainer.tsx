@@ -7,9 +7,12 @@ import { BookMarked, Search, Clock, AlertCircle, RotateCcw } from "@repo/ui/icon
 import { Card, CardContent } from "@repo/ui/card";
 import { Input } from "@repo/ui/input";
 import { Button } from "@repo/ui/button";
+import { useAuth } from "@/contexts/auth-context";
 import { CatalogCard } from "../components/CatalogCard";
+import { CatalogEditor } from "../components/CatalogEditor";
 
 export function CatalogContainer() {
+  const { activeRole } = useAuth();
   const [catalog, setCatalog] = useState<CatalogEntry[]>([]);
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -109,7 +112,15 @@ export function CatalogContainer() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {catalog.map((entry) => (
-            <CatalogCard key={entry.id} entry={entry} />
+            <CatalogCard
+              key={entry.id}
+              entry={entry}
+              actions={
+                activeRole === "ADMIN" && (
+                  <CatalogEditor entry={entry} onSaved={loadCatalog} />
+                )
+              }
+            />
           ))}
         </div>
       )}

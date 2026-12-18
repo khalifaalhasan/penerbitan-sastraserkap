@@ -54,5 +54,9 @@ export {
   Loader2,
   KeyRound,
   Fingerprint,
-  UserPlus
+  UserPlus,
+  Image,
+  Newspaper,
+  Pencil,
+  Trash2
 } from "lucide-react";

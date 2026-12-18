@@ -10,6 +10,7 @@ import {
   X,
   LogOut,
   Settings,
+  ExternalLink,
 } from "@repo/ui/icons";
 import { Badge } from "@repo/ui/badge";
 import { ADMIN_NAV_ITEMS, WRITER_NAV_ITEMS } from "../../constants/navigation.constants";
@@ -91,8 +92,15 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             const Icon = item.icon;
 
             return (
+              <React.Fragment key={item.href}>
+              {item.section && (
+                <p className="px-3.5 pt-4 text-[10px] font-bold uppercase tracking-widest text-[#888888]">
+                  {item.section}
+                </p>
+              )}
               <Link
-                key={item.href}
+                // Tiap prefetch memicu cek sesi ke API lewat middleware.
+                prefetch={false}
                 href={item.href}
                 onClick={onClose}
                 className={`group flex items-center gap-3 rounded-xs border-2 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all ${
@@ -108,12 +116,22 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 />
                 <span>{item.title}</span>
               </Link>
+              </React.Fragment>
             );
           })}
         </nav>
 
         {/* Bottom Panel */}
         <div className="border-t-2 border-[#262626] p-4 space-y-2 bg-[#0a0a0a]">
+          <Link
+            href="/"
+            onClick={onClose}
+            className="flex items-center justify-center gap-2 rounded-xs border-2 border-[#2a2a2a] bg-[#141414] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#aaaaaa] hover:border-[#ccff00] hover:text-[#ccff00] transition-colors"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Lihat Situs</span>
+          </Link>
+
           <Link
             href="/dashboard/profile"
             onClick={onClose}

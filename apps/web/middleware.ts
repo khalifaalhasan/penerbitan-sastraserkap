@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { forwardedClientIp } from "@/lib/client-ip";
+
 const RAW_AUTH_URL =
   process.env.INTERNAL_AUTH_URL ||
+  process.env.API_URL ||
   process.env.NEXT_PUBLIC_AUTH_URL ||
   (process.env.NEXT_PUBLIC_API_URL
     ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/v1\/?$/, "")
@@ -41,6 +44,7 @@ async function getSessionUser(request: NextRequest): Promise<SessionUser | null>
       headers: {
         cookie: cookieHeader,
         origin,
+        ...forwardedClientIp(request.headers),
       },
       cache: "no-store",
     });
@@ -78,6 +82,11 @@ export async function middleware(request: NextRequest) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("next", pathname);
       return NextResponse.redirect(loginUrl);
+    }
+
+    // Konten situs publik hanya boleh dikelola admin.
+    if (pathname.startsWith("/dashboard/konten") && user.role !== "ADMIN") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
     }
 
     return NextResponse.next();

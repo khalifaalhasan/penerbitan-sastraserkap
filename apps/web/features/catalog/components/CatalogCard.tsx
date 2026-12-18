@@ -9,9 +9,10 @@ import { Button } from "@repo/ui/button";
 
 interface CatalogCardProps {
   entry: CatalogEntry;
+  actions?: React.ReactNode;
 }
 
-export function CatalogCard({ entry }: CatalogCardProps) {
+export function CatalogCard({ entry, actions }: CatalogCardProps) {
   return (
     <Card className="flex flex-col justify-between border-2 border-[#2b2b2b] bg-[#121212] shadow-[4px_4px_0px_rgba(0,0,0,0.7)] hover:border-[#ccff00] transition-colors rounded-xs group">
       <CardHeader className="pb-3 border-b border-[#222222]">
@@ -60,6 +61,7 @@ export function CatalogCard({ entry }: CatalogCardProps) {
             </span>
           )}
         </div>
+        {actions}
       </CardContent>
     </Card>
   );

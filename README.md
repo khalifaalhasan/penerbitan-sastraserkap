@@ -4,7 +4,9 @@ Backend platform penerbitan sastra & puisi. Implementasi utama berada di
 `apps/api` (NestJS modular monolith), dengan PostgreSQL, Redis, MinIO, dan
 Mailpit sebagai layanan Docker.
 
-Frontend utama berada di `frontend/` (Next.js) dan sudah terintegrasi dengan API, Better Auth, katalog, submission, notifikasi, serta CMS editorial.
+Satu frontend di `apps/web` (Next.js): situs publik di `/`, dashboard admin dan
+penulis di `/dashboard`, serta CMS konten situs di `/dashboard/konten` (khusus
+`ADMIN`). Semua data dan transaksi lewat API di `apps/api`.
 
 ## Fitur MVP
 
@@ -121,11 +123,10 @@ port lain:
 SMOKE_BASE=http://127.0.0.1:3010 corepack pnpm smoke
 ```
 
-Frontend lokal (port 3000):
+Frontend lokal (port 3001):
 
 ```bash
-corepack pnpm frontend:install
-corepack pnpm frontend:dev
+corepack pnpm dev:web
 ```
 
 Mode development backend dengan hot reload:

@@ -24,9 +24,7 @@
     "check-types": "turbo run check-types",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "migrate:legacy": "corepack pnpm --filter api migrate:legacy",
-    "frontend:install": "npm --prefix apps/frontend install",
-    "frontend:dev": "npm --prefix apps/frontend run dev",
-    "frontend:build": "npm --prefix apps/frontend run build"
+    "dev:web": "corepack pnpm --filter web dev"
   },
   "devDependencies": {
     "@repo/prettier-config": "workspace:*",

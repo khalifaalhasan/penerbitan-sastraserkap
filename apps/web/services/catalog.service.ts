@@ -97,7 +97,7 @@ export const catalogService = {
    */
   async updateCatalog(
     id: string,
-    payload: { slug?: string; coverImageUrl?: string }
+    payload: { slug?: string; coverImageUrl?: string | null }
   ): Promise<any> {
     return apiClient(`/catalog/${id}`, {
       method: "PATCH",
