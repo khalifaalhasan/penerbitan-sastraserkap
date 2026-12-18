@@ -84,6 +84,11 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
+    // Konten situs publik hanya boleh dikelola admin.
+    if (pathname.startsWith("/dashboard/konten") && user.role !== "ADMIN") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+
     return NextResponse.next();
   }
 
