@@ -1,4 +1,5 @@
 import sharedConfig from "@repo/tailwind-config"
+import typography from "@tailwindcss/typography"
 import type { Config } from "tailwindcss"
 
 export default {
@@ -20,8 +21,16 @@ export default {
       fontFamily: {
         serif: ["var(--font-serif)", "Playfair Display", "Georgia", "serif"],
         sans: ["var(--font-sans)", "Space Grotesk", "ui-sans-serif", "sans-serif"],
+        // --font-mono hanya diisi di layout publik (Special Elite).
+        mono: ["var(--font-mono, ui-monospace)", "SFMono-Regular", "Menlo", "monospace"],
       },
       colors: {
+        "bg-dark": "#0a0a0a",
+        "bg-panel": "#1a1a1a",
+        "c-lime": "#ccff00",
+        "c-cyan": "#00f0ff",
+        "c-red": "#ff3333",
+        "c-purple": "#7000ff",
         serkap: {
           dark: "#0a0a0a",
           panel: "#121212",
@@ -41,4 +50,5 @@ export default {
       },
     },
   },
+  plugins: [typography],
 } satisfies Config
