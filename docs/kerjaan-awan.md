@@ -1,5 +1,8 @@
 # Kerjaan Awan
 
+> Catatan: sejak 18 Desember 2026 `apps/frontend` dilebur ke `apps/web`. Rute
+> `/admin/*` dan `/akun/*` di dokumen ini dialihkan ke `/dashboard/*`.
+
 Dokumen ini mencatat semua perubahan yang dikerjakan dari kondisi awal repo
 sampai kondisi terakhir yang sudah diverifikasi. Urutannya disusun per tahap:
 backend, database, frontend, DevOps, dokumentasi, dan pengujian.
