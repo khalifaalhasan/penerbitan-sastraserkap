@@ -1,12 +1,19 @@
-import { cookies } from "next/headers"
+import { cookies, headers as requestHeaders } from "next/headers"
 
-export const API_URL =
-  process.env.API_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
+import { forwardedClientIp } from "./client-ip"
+
+// Alamat NestJS dari sisi server. Path yang dipanggil sudah memuat /api/v1.
+export const API_URL = (
+  process.env.API_URL ||
+  process.env.INTERNAL_AUTH_URL ||
+  process.env.NEXT_PUBLIC_AUTH_URL ||
   "http://127.0.0.1:4000"
+)
+  .replace(/\/api\/v1\/?$/, "")
+  .replace("://localhost", "://127.0.0.1")
 
 export const FRONTEND_ORIGIN =
-  process.env.FRONTEND_ORIGIN ?? "http://localhost:3000"
+  process.env.FRONTEND_ORIGIN ?? "http://localhost:3001"
 
 export class ApiError extends Error {
   status: number
@@ -35,6 +42,12 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}) {
 
   if (!headers.has("origin")) {
     headers.set("origin", FRONTEND_ORIGIN)
+  }
+
+  for (const [name, value] of Object.entries(
+    forwardedClientIp(await requestHeaders())
+  )) {
+    headers.set(name, value)
   }
 
   let body = options.body
